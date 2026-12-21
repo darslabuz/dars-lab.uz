@@ -7,20 +7,25 @@
 <style>
 :root{--ink:#30204f;--violet:#8064c8;--lav:#b9a6e8;--bg:#f7f5fc;--line:#ebe7f3;--muted:#827b91;--white:#fff;--green:#23845d;--amber:#b7791f;--red:#bd5262}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#282238;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:none;grid-template-columns:258px 1fr}.shell.authenticated{display:grid}.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#eee8fa,transparent 38%),var(--bg)}.login-card{width:min(100%,430px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:0 18px 60px #30204f14}.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.login-card h1{font-size:23px;color:var(--ink);margin:0}.login-card p{color:var(--muted);margin:7px 0 22px}.login-card label{display:block;font-size:12px;font-weight:700;color:#514761;margin:14px 0 6px}.login-card input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:none}.login-card input:focus{border-color:var(--violet);box-shadow:0 0 0 3px #8064c81a}.login-card .btn{width:100%;margin-top:18px;padding:12px}.login-error{display:none;margin-top:13px;padding:10px 12px;background:#fcecef;color:#a53c4d;border-radius:9px;font-size:12px}.login-help{font-size:11px;color:var(--muted);margin-top:16px}.top-actions .logout{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700}.side{background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:12px;padding:0 10px}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#b9a6e8,#8064c8);display:grid;place-items:center;font-weight:900;font-size:20px;color:#30204f}.brand strong{font-size:17px;letter-spacing:.2px}.brand small{display:block;color:#c9bedf;font-size:11px}.nav-label{padding:0 12px;color:#a99cbe;text-transform:uppercase;letter-spacing:1.2px;font-size:10px;font-weight:800}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#d8d0e7;padding:11px 12px;border-radius:10px;text-align:left;display:flex;align-items:center;gap:12px;width:100%;font-weight:600}.nav button:hover,.nav button.active{background:#4b3a6d;color:#fff}.nav .ico{width:20px;text-align:center;font-size:16px}.side-foot{margin-top:auto;border-top:1px solid #594b72;padding:16px 10px 0;color:#c9bedf;font-size:12px}.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.crumb{color:var(--muted);font-size:12px}.topbar h1{font-size:18px;margin:2px 0 0;color:var(--ink)}.top-actions{display:flex;align-items:center;gap:14px}.pill{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;color:#625a70;font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eee8fa;color:var(--ink);font-weight:800}.content{padding:28px 34px 48px;max-width:1500px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}.page-head h2{margin:0;color:var(--ink);font-size:24px}.page-head p{margin:5px 0 0;color:var(--muted)}.btn{border:0;border-radius:9px;background:var(--violet);color:white;padding:10px 15px;font-weight:700}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #30204f08}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:34px;height:34px;border-radius:10px;background:#f0ebfa;display:grid;place-items:center;color:var(--violet);font-size:16px}.stat-num{font-size:28px;font-weight:800;color:var(--ink);margin:12px 0 3px}.trend{font-size:11px;color:var(--green)}.grid-main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.card h3{margin:0 0 4px;color:var(--ink);font-size:15px}.sub{color:var(--muted);font-size:12px}.bars{height:210px;display:flex;align-items:flex-end;gap:14px;padding:22px 6px 4px;border-bottom:1px solid var(--line)}.bar-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}.bar{width:min(34px,75%);background:linear-gradient(180deg,#a995df,#8064c8);border-radius:7px 7px 2px 2px;min-height:8px}.bar-col small{font-size:10px;color:var(--muted)}.legend{display:flex;gap:18px;margin-top:14px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--violet);margin-right:5px}.activity{display:grid;gap:15px;margin-top:18px}.event{display:flex;gap:11px;align-items:flex-start}.event-dot{width:9px;height:9px;border-radius:50%;background:#a995df;margin-top:5px;flex:none}.event b{font-size:12px}.event small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.table-card{margin-top:16px;padding:0;overflow:hidden}.table-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}.table-head h3{margin:0}.search{border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:220px;outline:none}.search:focus{border-color:var(--lav)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:13px 20px;border-top:1px solid #f0edf5;white-space:nowrap}th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);background:#fcfbfe}td{font-size:12px}.person{display:flex;align-items:center;gap:9px}.mini-avatar{width:30px;height:30px;border-radius:9px;background:#eee8fa;color:var(--ink);display:grid;place-items:center;font-weight:800}.status{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eaf6f0;color:var(--green)}.status.pending{background:#fff4df;color:var(--amber)}.status.blocked{background:#fcecef;color:var(--red)}.hidden{display:none!important}.empty{padding:35px;text-align:center;color:var(--muted)}.notice{border:1px solid #eadffb;background:#f5f0ff;color:#5c4a83;border-radius:10px;padding:12px 14px;font-size:12px;margin-bottom:18px}.section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metric{font-size:22px;color:var(--ink);font-weight:800;margin-top:10px}.progress{height:7px;background:#f0edf5;border-radius:8px;margin-top:12px;overflow:hidden}.progress span{display:block;height:100%;background:var(--violet);border-radius:8px}.mobile-menu{display:none;border:0;background:transparent;font-size:22px;color:var(--ink)}@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.section-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.shell{grid-template-columns:1fr}.side{position:fixed;z-index:10;inset:0 auto 0 0;width:260px;transform:translateX(-105%);transition:.2s}.side.open{transform:translateX(0)}.topbar{padding:0 16px;height:68px}.mobile-menu{display:block}.content{padding:22px 15px 35px}.top-actions .pill{display:none}.stats{gap:10px}.card{padding:14px}.stat-num{font-size:23px}.page-head{align-items:flex-start;flex-direction:column}.section-grid{grid-template-columns:1fr}.search{min-width:0;width:100%}.table-head{align-items:flex-start;flex-direction:column}.table-head .search{width:100%}}
+.bar-val{font-size:10px;color:var(--muted);min-height:14px}.bars.dense{gap:4px}.bars.dense .bar{width:min(18px,80%)}.bars.dense small{white-space:nowrap}.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.grid-two .table-card{margin-top:0}.grid-two table{min-width:0}.grid-two td:last-child,.grid-two th:last-child{text-align:right}.stat-top{gap:8px}.stat-icon{flex:none}.section-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}.share{display:flex;align-items:center;gap:10px}.share .progress{flex:1;margin:0;min-width:80px}.pw-form{max-width:420px;margin-top:8px}.pw-form label{display:block;font-size:12px;font-weight:700;color:#514761;margin:12px 0 6px}.pw-form input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}.pw-form input:focus{border-color:var(--violet);box-shadow:0 0 0 3px #8064c81a}.pw-form .btn{margin-top:16px}.form-msg{font-size:12px;margin-top:10px}.form-msg.good{color:var(--green)}.form-msg.bad{color:var(--red)}.notice[hidden],[hidden]{display:none!important}.login-error{white-space:pre-line}@media(max-width:1000px){.section-grid.five{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}@media(max-width:700px){.section-grid.five{grid-template-columns:1fr 1fr}.top-actions #refreshButton{display:none}}
 </style>
+<script>if(/\.github\.io$/.test(location.hostname))location.replace("https://dars-lab.khakimjonotayorov27.workers.dev/admin/");</script>
 </head>
 <body>
 <div class="login-screen" id="loginScreen">
- <form class="login-card" id="loginForm">
+ <form class="login-card" id="loginForm" novalidate>
   <div class="login-brand"><div class="brandmark">D</div><div><strong style="display:block;color:var(--ink);font-size:17px">DARS LAB</strong><span style="color:var(--muted);font-size:11px">Markaziy boshqaruv tizimi</span></div></div>
-  <h1>Administrator kirishi</h1>
-  <p>Markaziy boshqaruv paneliga kirish</p>
-  <label for="loginIdentifier">Login</label><input id="loginIdentifier" name="login" autocomplete="username" placeholder="Administrator logini" required>
-  <label for="loginEmail">Elektron pochta</label><input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="admin@example.com">
-  <label for="loginPassword">Parol</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parolingiz" required>
-  <button class="btn" id="loginSubmit" type="submit">Demo rejimida ochish</button>
+  <h1 id="loginTitle">Administrator kirishi</h1>
+  <p id="loginLead">Markaziy boshqaruv paneliga kirish</p>
+  <div id="formFields">
+   <div id="setupFields" hidden><label for="setupCode">Sozlash kodi</label><input id="setupCode" type="password" autocomplete="off" placeholder="Cloudflare’da o‘rnatilgan kod"></div>
+   <label for="loginId">Login</label><input id="loginId" name="username" autocomplete="username" placeholder="Administrator logini" required>
+   <label for="loginPassword">Parol</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parolingiz" required>
+   <div id="confirmField" hidden><label for="loginPassword2">Parolni takrorlang</label><input id="loginPassword2" type="password" autocomplete="new-password" placeholder="Parolni qayta kiriting"></div>
+   <button class="btn" id="loginSubmit" type="submit">Tizimga kirish</button>
+  </div>
   <div class="login-error" id="loginError" role="alert"></div>
-  <div class="login-help" id="loginHelp">GitHub Pages demo rejimi: istalgan qiymat bilan kirishingiz mumkin. Bu haqiqiy autentifikatsiya emas; ma’lumotlar faqat shu brauzerda saqlanadi.</div>
+  <div class="login-help" id="loginHelp"></div>
  </form>
 </div>
 <div class="shell" id="adminShell">
@@ -28,71 +33,188 @@
  <div class="brand"><div class="brandmark">D</div><div><strong>DARS LAB</strong><small>Markaziy boshqaruv tizimi</small></div></div>
  <div><div class="nav-label">Boshqaruv</div><nav class="nav" id="nav">
   <button class="active" data-page="overview"><span class="ico">▦</span> Umumiy ko‘rinish</button>
-  <button data-page="users"><span class="ico">♙</span> Foydalanuvchilar</button>
-  <button data-page="institutions"><span class="ico">▤</span> Ta’lim tashkilotlari</button>
-  <button data-page="activity"><span class="ico">◷</span> Faollik monitoringi</button>
   <button data-page="lessons"><span class="ico">▣</span> Darslar monitoringi</button>
+  <button data-page="activity"><span class="ico">◷</span> Faollik monitoringi</button>
   <button data-page="reports"><span class="ico">▥</span> Statistika va hisobotlar</button>
  </nav></div>
  <div><div class="nav-label">Tizim</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span> Tizim sozlamalari</button></nav></div>
- <div class="side-foot">DARS LAB · Markaziy administrator<br><span style="opacity:.7">Interfeys prototipi · Demo ma’lumotlar</span></div>
+ <div class="side-foot">DARS LAB · Markaziy administrator<br><span style="opacity:.7">Anonim foydalanish statistikasi</span></div>
 </aside>
 <main class="main">
- <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menu">☰</button><div><div class="crumb">DARS LAB / <span id="crumb">Boshqaruv</span></div><h1 id="top-title">Markaziy boshqaruv paneli</h1></div></div><div class="top-actions"><span class="pill">● Demo rejim</span><div class="avatar" id="adminAvatar">MA</div><button class="logout" id="logoutButton" type="button">Chiqish</button></div></header>
+ <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menu" aria-label="Menyu">☰</button><div><div class="crumb">DARS LAB / <span id="crumb">Umumiy ko‘rinish</span></div><h1 id="top-title">Markaziy boshqaruv paneli</h1></div></div><div class="top-actions"><span class="pill" id="updatedAt">Yuklanmoqda…</span><button class="logout" id="refreshButton" type="button">Yangilash</button><div class="avatar" id="adminAvatar">A</div><button class="logout" id="logoutButton" type="button">Chiqish</button></div></header>
  <div class="content">
-  <div class="notice"><b>Prototip rejimi.</b> Quyidagi raqamlar namuna sifatida kiritilgan. Haqiqiy pedagoglar, tashkilotlar va faollik ma’lumotlari backend hamda yagona ma’lumotlar bazasi ulangandan keyin ko‘rinadi.</div>
+  <div class="notice" id="loadError" hidden></div>
   <section id="overview" class="page">
-   <div class="page-head"><div><h2>Umumiy ko‘rinish</h2><p>Platformaning asosiy ko‘rsatkichlari va joriy holati</p></div><button class="btn secondary" onclick="alert('Demo rejimida hisobot shakllantirilmaydi. Backend ulangach faollashadi.')">Hisobot olish ↗</button></div>
+   <div class="page-head"><div><h2>Umumiy ko‘rinish</h2><p>Platformadan foydalanishning haqiqiy ko‘rsatkichlari</p></div></div>
    <div class="stats">
-    <div class="card"><div class="stat-top">Jami foydalanuvchilar <span class="stat-icon">♙</span></div><div class="stat-num">12 480</div><div class="trend">↑ 8,4% <span style="color:var(--muted)">oldingi oyga nisbatan</span></div></div>
-    <div class="card"><div class="stat-top">Ta’lim tashkilotlari <span class="stat-icon">▤</span></div><div class="stat-num">1 246</div><div class="trend">↑ 3,2% <span style="color:var(--muted)">oldingi oyga nisbatan</span></div></div>
-    <div class="card"><div class="stat-top">Yaratilgan darslar <span class="stat-icon">▣</span></div><div class="stat-num">38 620</div><div class="trend">↑ 12,6% <span style="color:var(--muted)">oldingi oyga nisbatan</span></div></div>
-    <div class="card"><div class="stat-top">Faol foydalanuvchilar <span class="stat-icon">◉</span></div><div class="stat-num">3 842</div><div class="trend">↑ 5,1% <span style="color:var(--muted)">oxirgi 30 kun</span></div></div>
+    <div class="card"><div class="stat-top">Yaratilgan darslar <span class="stat-icon">▣</span></div><div class="stat-num" id="stLessons">—</div><div class="trend" id="stLessonsSub"></div></div>
+    <div class="card"><div class="stat-top">Faol qurilmalar (30 kun) <span class="stat-icon">◉</span></div><div class="stat-num" id="stD30">—</div><div class="trend" id="stD30Sub"></div></div>
+    <div class="card"><div class="stat-top">Bugun faol <span class="stat-icon">◷</span></div><div class="stat-num" id="stToday">—</div><div class="trend"><span style="color:var(--muted)">UTC bo‘yicha joriy kun</span></div></div>
+    <div class="card"><div class="stat-top">Jami qurilmalar <span class="stat-icon">♙</span></div><div class="stat-num" id="stTotal">—</div><div class="trend"><span style="color:var(--muted)">statistika boshlanganidan beri</span></div></div>
    </div>
    <div class="grid-main">
-    <div class="card"><h3>Platformadagi faollik</h3><div class="sub">Oylar kesimida foydalanuvchi faolligi · demo ko‘rsatkichlar</div><div class="bars">
-     <div class="bar-col"><div class="bar" style="height:35%"></div><small>Yan</small></div><div class="bar-col"><div class="bar" style="height:43%"></div><small>Fev</small></div><div class="bar-col"><div class="bar" style="height:39%"></div><small>Mar</small></div><div class="bar-col"><div class="bar" style="height:58%"></div><small>Apr</small></div><div class="bar-col"><div class="bar" style="height:52%"></div><small>May</small></div><div class="bar-col"><div class="bar" style="height:69%"></div><small>Iyun</small></div><div class="bar-col"><div class="bar" style="height:63%"></div><small>Iyul</small></div><div class="bar-col"><div class="bar" style="height:82%"></div><small>Avg</small></div><div class="bar-col"><div class="bar" style="height:74%"></div><small>Sen</small></div><div class="bar-col"><div class="bar" style="height:91%"></div><small>Okt</small></div><div class="bar-col"><div class="bar" style="height:84%"></div><small>Noy</small></div><div class="bar-col"><div class="bar" style="height:100%"></div><small>Dek</small></div>
-    </div><div class="legend"><span><i class="dot"></i>Faollik indeksi</span></div></div>
-    <div class="card"><h3>So‘nggi tizim hodisalari</h3><div class="sub">Namuna sifatida ko‘rsatilgan faoliyatlar</div><div class="activity">
-     <div class="event"><i class="event-dot"></i><div><b>Yangi foydalanuvchi ro‘yxatdan o‘tdi</b><small>Toshkent shahri · 12 daqiqa oldin</small></div></div>
-     <div class="event"><i class="event-dot"></i><div><b>Yangi dars rejasi yaratildi</b><small>Samarqand viloyati · 34 daqiqa oldin</small></div></div>
-     <div class="event"><i class="event-dot"></i><div><b>O‘quv materiali yuklandi</b><small>Farg‘ona viloyati · 1 soat oldin</small></div></div>
-     <div class="event"><i class="event-dot"></i><div><b>Foydalanuvchi profili yangilandi</b><small>Buxoro viloyati · 2 soat oldin</small></div></div>
-    </div></div>
+    <div class="card"><h3>Oylar kesimida yaratilgan darslar</h3><div class="sub">Oxirgi 12 oy</div><div class="bars" id="monthBars" role="img" aria-label="Oylar kesimida yaratilgan darslar"></div><div class="legend"><span><i class="dot"></i>Yaratilgan darslar</span></div></div>
+    <div class="card"><h3>So‘nggi hodisalar</h3><div class="sub">Anonim, shaxsni ko‘rsatmaydi</div><div class="activity" id="recent"></div></div>
    </div>
-   <div class="card table-card"><div class="table-head"><div><h3>Hududlar kesimida ko‘rsatkichlar</h3><div class="sub">Foydalanuvchilar soni bo‘yicha demo ma’lumotlar</div></div><button class="btn secondary" onclick="showPage('institutions')">Batafsil ko‘rish</button></div><div class="table-wrap"><table><thead><tr><th>Hudud</th><th>Foydalanuvchilar</th><th>Faol foydalanuvchilar</th><th>Yaratilgan darslar</th><th>Holat</th></tr></thead><tbody><tr><td>Toshkent shahri</td><td>1 820</td><td>642</td><td>5 460</td><td><span class="status">Faol</span></td></tr><tr><td>Samarqand viloyati</td><td>1 340</td><td>418</td><td>4 120</td><td><span class="status">Faol</span></td></tr><tr><td>Farg‘ona viloyati</td><td>1 215</td><td>396</td><td>3 870</td><td><span class="status">Faol</span></td></tr><tr><td>Qashqadaryo viloyati</td><td>1 080</td><td>321</td><td>3 240</td><td><span class="status pending">Kuzatuvda</span></td></tr></tbody></table></div></div>
+   <div class="card table-card"><div class="table-head"><div><h3>Fanlar kesimida</h3><div class="sub">Yaratilgan darslar soni (eng ko‘p 15 ta)</div></div><button class="btn secondary" onclick="showPage('lessons')">Batafsil ko‘rish</button></div><div class="table-wrap"><table><thead><tr><th>Fan / yo‘nalish</th><th>Darslar</th><th>Ulush</th></tr></thead><tbody id="subjectRows"></tbody></table></div></div>
   </section>
-  <section id="users" class="page hidden"><div class="page-head"><div><h2>Foydalanuvchilar</h2><p>Platformada ro‘yxatdan o‘tgan pedagoglar va foydalanuvchilar</p></div><button class="btn secondary" onclick="alert('Foydalanuvchi qo‘shish backend ulangach faollashadi.')">＋ Foydalanuvchi qo‘shish</button></div><div class="stats"><div class="card"><div class="sub">Jami foydalanuvchilar</div><div class="stat-num">12 480</div></div><div class="card"><div class="sub">Faol hisoblar</div><div class="stat-num">11 962</div></div><div class="card"><div class="sub">Tasdiqlanishi kutilmoqda</div><div class="stat-num">86</div></div><div class="card"><div class="sub">Faolsiz hisoblar</div><div class="stat-num">432</div></div></div><div class="card table-card"><div class="table-head"><div><h3>Foydalanuvchilar ro‘yxati</h3><div class="sub">Namuna ma’lumotlar</div></div><input class="search" id="userSearch" placeholder="Ism yoki hudud bo‘yicha qidirish..."></div><div class="table-wrap"><table id="userTable"><thead><tr><th>Foydalanuvchi</th><th>Ta’lim tashkiloti</th><th>Hudud</th><th>Ro‘yxatdan o‘tgan</th><th>Holati</th></tr></thead><tbody><tr><td><div class="person"><span class="mini-avatar">AN</span>Aziza Nurmatova</div></td><td>12-maktab</td><td>Toshkent shahri</td><td>14.12.2026</td><td><span class="status">Faol</span></td></tr><tr><td><div class="person"><span class="mini-avatar">JB</span>Jasur Bekmurodov</div></td><td>Kasb-hunar maktabi</td><td>Samarqand</td><td>12.12.2026</td><td><span class="status">Faol</span></td></tr><tr><td><div class="person"><span class="mini-avatar">SM</span>Saida Mamatova</div></td><td>27-maktab</td><td>Farg‘ona</td><td>10.12.2026</td><td><span class="status pending">Kutilmoqda</span></td></tr><tr><td><div class="person"><span class="mini-avatar">OT</span>Oybek Tursunov</div></td><td>3-son texnikum</td><td>Qashqadaryo</td><td>08.12.2026</td><td><span class="status blocked">Faolsiz</span></td></tr></tbody></table></div></div></section>
-  <section id="institutions" class="page hidden"><div class="page-head"><div><h2>Ta’lim tashkilotlari</h2><p>Platformaga biriktirilgan tashkilotlar va hududiy qamrov</p></div><button class="btn secondary" onclick="alert('Tashkilotlarni boshqarish backend ulangach faollashadi.')">＋ Tashkilot qo‘shish</button></div><div class="section-grid"><div class="card"><div class="sub">Umumiy tashkilotlar</div><div class="metric">1 246</div><div class="progress"><span style="width:86%"></span></div></div><div class="card"><div class="sub">Ma’lumotlari tasdiqlangan</div><div class="metric">1 108</div><div class="progress"><span style="width:89%"></span></div></div><div class="card"><div class="sub">Tekshirish talab etiladi</div><div class="metric">138</div><div class="progress"><span style="width:18%;background:#d8a64d"></span></div></div></div><div class="card table-card"><div class="table-head"><div><h3>Tashkilotlar kesimida</h3><div class="sub">Hududlar bo‘yicha demo ko‘rsatkichlar</div></div></div><div class="table-wrap"><table><thead><tr><th>Hudud</th><th>Tashkilotlar</th><th>Pedagoglar</th><th>Holat</th></tr></thead><tbody><tr><td>Toshkent shahri</td><td>112</td><td>1 820</td><td><span class="status">Faol</span></td></tr><tr><td>Samarqand viloyati</td><td>146</td><td>1 340</td><td><span class="status">Faol</span></td></tr><tr><td>Farg‘ona viloyati</td><td>128</td><td>1 215</td><td><span class="status">Faol</span></td></tr><tr><td>Qashqadaryo viloyati</td><td>104</td><td>1 080</td><td><span class="status pending">Tekshiruvda</span></td></tr></tbody></table></div></div></section>
-  <section id="activity" class="page hidden"><div class="page-head"><div><h2>Faollik monitoringi</h2><p>Foydalanuvchilarning tizimdan foydalanish ko‘rsatkichlari</p></div></div><div class="stats"><div class="card"><div class="sub">Bugun faol</div><div class="stat-num">1 284</div></div><div class="card"><div class="sub">Hafta davomida</div><div class="stat-num">3 106</div></div><div class="card"><div class="sub">Oy davomida</div><div class="stat-num">3 842</div></div><div class="card"><div class="sub">O‘rtacha sessiya</div><div class="stat-num">18 daq.</div></div></div><div class="card"><h3>Monitoring mezonlari</h3><p class="sub">Backend ulangach, tizim quyidagi hodisalarni real vaqt rejimida qayd etadi:</p><div class="section-grid" style="margin-top:16px"><div>• Tizimga kirish va chiqish</div><div>• Dars yaratish va tahrirlash</div><div>• O‘quv materiallaridan foydalanish</div><div>• Baholash vositalarini qo‘llash</div><div>• Oxirgi faollik vaqti</div><div>• Hududlar bo‘yicha faollik</div></div></div></section>
-  <section id="lessons" class="page hidden"><div class="page-head"><div><h2>Darslar monitoringi</h2><p>Pedagoglar tomonidan yaratilgan darslar va rejalarning umumiy tahlili</p></div></div><div class="stats"><div class="card"><div class="sub">Jami yaratilgan darslar</div><div class="stat-num">38 620</div></div><div class="card"><div class="sub">Dars rejalari</div><div class="stat-num">24 815</div></div><div class="card"><div class="sub">Baholash materiallari</div><div class="stat-num">9 430</div></div><div class="card"><div class="sub">O‘quv resurslari</div><div class="stat-num">6 275</div></div></div><div class="card"><h3>Monitoringda ko‘riladigan ma’lumotlar</h3><p class="sub">Har bir dars bo‘yicha muallif, fan, sinf/kurs, yaratilgan sana, yangilanish tarixi va foydalanish statistikasi.</p></div></section>
-  <section id="reports" class="page hidden"><div class="page-head"><div><h2>Statistika va hisobotlar</h2><p>Markaziy boshqaruv uchun tahliliy ko‘rsatkichlar</p></div><button class="btn" onclick="alert('Hisobot eksporti backend va ma’lumotlar bazasi ulangach faollashadi.')">Hisobot shakllantirish</button></div><div class="section-grid"><div class="card"><h3>Foydalanuvchilar hisoboti</h3><p class="sub">Ro‘yxatdan o‘tish, faollik, hudud va tashkilotlar kesimida.</p></div><div class="card"><h3>Ta’lim tashkilotlari hisoboti</h3><p class="sub">Tashkilotlar qamrovi va pedagoglar soni.</p></div><div class="card"><h3>Pedagogik faoliyat hisoboti</h3><p class="sub">Darslar, rejalar va baholash vositalari dinamikasi.</p></div></div></section>
-  <section id="settings" class="page hidden"><div class="page-head"><div><h2>Tizim sozlamalari</h2><p>Markaziy administrator va platforma xavfsizligi</p></div></div><div class="card"><h3>Administrator vakolatlari</h3><p class="sub">Ushbu boshqaruv sayti faqat markaziy administratorlar uchun mo‘ljallangan. Hududiy yoki tashkilot darajasidagi alohida administrator rollari ushbu prototip doirasiga kiritilmagan.</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Keyingi texnik bosqich</h3><p class="sub">Alohida autentifikatsiya, ko‘p bosqichli himoya, rol va ruxsatlar, audit jurnali hamda xavfsiz API ulanishi ishlab chiqilishi kerak.</p><span class="status pending">Backend integratsiyasi kutilmoqda</span></div></section>
+  <section id="lessons" class="page hidden">
+   <div class="page-head"><div><h2>Darslar monitoringi</h2><p>O‘qituvchilar platformada yaratgan materiallar</p></div></div>
+   <div class="section-grid five" id="typeCards"></div>
+   <div class="grid-two">
+    <div class="card table-card"><div class="table-head"><div><h3>Ta’lim turi kesimida</h3><div class="sub">Yaratilgan darslar</div></div></div><div class="table-wrap"><table><thead><tr><th>Ta’lim turi</th><th>Darslar</th></tr></thead><tbody id="eduRows"></tbody></table></div></div>
+    <div class="card table-card"><div class="table-head"><div><h3>Sinf / kurs kesimida</h3><div class="sub">Yaratilgan darslar (eng ko‘p 15 ta)</div></div></div><div class="table-wrap"><table><thead><tr><th>Sinf / kurs</th><th>Darslar</th></tr></thead><tbody id="gradeRows"></tbody></table></div></div>
+   </div>
+  </section>
+  <section id="activity" class="page hidden">
+   <div class="page-head"><div><h2>Faollik monitoringi</h2><p>Saytni ochgan qurilmalar soni</p></div></div>
+   <div class="stats">
+    <div class="card"><div class="sub">Bugun</div><div class="stat-num" id="acToday">—</div></div>
+    <div class="card"><div class="sub">Oxirgi 7 kun</div><div class="stat-num" id="ac7">—</div></div>
+    <div class="card"><div class="sub">Oxirgi 30 kun</div><div class="stat-num" id="ac30">—</div></div>
+    <div class="card"><div class="sub">Jami qurilmalar</div><div class="stat-num" id="acTotal">—</div></div>
+   </div>
+   <div class="card"><h3>Kunlik faol qurilmalar</h3><div class="sub">Oxirgi 30 kun</div><div class="bars dense" id="dayBars" role="img" aria-label="Kunlik faol qurilmalar"></div></div>
+   <div class="card" style="margin-top:16px"><h3>Hisoblash usuli</h3><p class="sub">“Qurilma” — saytni ochgan bitta brauzer. Bir o‘qituvchi telefon va kompyuterdan kirsa, ikki qurilma sanaladi; brauzer ma’lumotlari tozalansa, yangi qurilma bo‘lib qayta sanaladi. Statistikani o‘chirib qo‘ygan foydalanuvchilar hisobga kirmaydi.</p></div>
+  </section>
+  <section id="reports" class="page hidden">
+   <div class="page-head"><div><h2>Statistika va hisobotlar</h2><p>Ko‘rsatkichlarni jadval ko‘rinishida yuklab olish</p></div><button class="btn" id="csvButton" type="button">CSV yuklab olish</button></div>
+   <div class="section-grid"><div class="card"><h3>Umumiy ko‘rsatkichlar</h3><p class="sub">Darslar, rejalar, baholash, materiallar, refleksiyalar va faol qurilmalar.</p></div><div class="card"><h3>Oylik va kunlik dinamika</h3><p class="sub">Oxirgi 12 oy va 30 kun bo‘yicha qatorlar.</p></div><div class="card"><h3>Fan, ta’lim turi va sinf</h3><p class="sub">Yaratilgan darslarning taqsimoti.</p></div></div>
+  </section>
+  <section id="settings" class="page hidden">
+   <div class="page-head"><div><h2>Tizim sozlamalari</h2><p>Administrator hisobi va ma’lumotlar siyosati</p></div></div>
+   <div class="grid-two">
+    <div class="card"><h3>Parolni almashtirish</h3><p class="sub">Kirgan administrator: <b id="adminLogin">—</b> · oxirgi kirish: <span id="adminLast">—</span></p>
+     <form id="pwForm" class="pw-form" novalidate>
+      <input type="text" autocomplete="username" id="pwUser" hidden>
+      <label for="pwCurrent">Joriy parol</label><input id="pwCurrent" type="password" autocomplete="current-password" required>
+      <label for="pwNext">Yangi parol (kamida 12 belgi)</label><input id="pwNext" type="password" autocomplete="new-password" required>
+      <label for="pwNext2">Yangi parolni takrorlang</label><input id="pwNext2" type="password" autocomplete="new-password" required>
+      <button class="btn" type="submit">Parolni saqlash</button>
+      <div class="form-msg" id="pwMsg" role="status"></div>
+     </form></div>
+    <div class="card"><h3>Qanday ma’lumot yig‘iladi</h3><p class="sub">Asosiy sayt faqat anonim hisoblarni yuboradi: hodisa turi (dars, reja, baholash, material, refleksiya, kunlik tashrif), tasodifiy qurilma identifikatori va yangi dars uchun fan, sinf hamda ta’lim turi. Ism, email, IP manzil, dars mavzusi va matni yuborilmaydi. O‘qituvchi asosiy saytning “Sozlamalar” bo‘limida statistikani o‘chirib qo‘yishi mumkin.</p></div>
+   </div>
+  </section>
  </div>
 </main>
 </div>
-<script src="./config.js"></script>
 <script>
-let API_BASE = String(window.DARS_LAB_API_BASE || (location.hostname.endsWith('.onrender.com') ? location.origin : ''));
-while (API_BASE.endsWith('/')) API_BASE = API_BASE.slice(0, -1);
-const loginScreen = document.getElementById('loginScreen');
-const adminShell = document.getElementById('adminShell');
-const loginForm = document.getElementById('loginForm');
-const loginError = document.getElementById('loginError');
-const loginHelp = document.getElementById('loginHelp');
-const loginSubmit = document.getElementById('loginSubmit');
-function showLoginError(message){loginError.textContent=message;loginError.style.display='block';}
-function enterAdmin(admin){loginScreen.style.display='none';adminShell.classList.add('authenticated');document.getElementById('adminAvatar').textContent=(admin.fullName||'Admin').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();}
-async function checkAdminSession(){if(!API_BASE){loginHelp.textContent='GitHub Pages demo rejimi: istalgan qiymat bilan kirishingiz mumkin. Bu haqiqiy autentifikatsiya emas; ma’lumotlar faqat shu brauzerda saqlanadi.';loginSubmit.disabled=false;loginSubmit.textContent='Demo rejimida ochish';return;}try{const r=await fetch(API_BASE+'/api/auth/me',{credentials:'include'});if(r.ok){const d=await r.json();if(d.authenticated&&d.admin?.role==='super_admin')enterAdmin(d.admin);}}catch(e){loginHelp.textContent='Serverga ulanib bo‘lmadi. Demo rejimini ochish uchun API manzilini config.js faylida bo‘sh qoldiring.';}}
-loginForm.addEventListener('submit',async e=>{e.preventDefault();loginError.style.display='none';if(!API_BASE){document.getElementById('loginPassword').value='';enterAdmin({fullName:'Markaziy administrator',role:'demo'});return;}loginSubmit.disabled=true;loginSubmit.textContent='Tekshirilmoqda...';try{const r=await fetch(API_BASE+'/api/auth/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:document.getElementById('loginIdentifier').value.trim(),email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Kirish amalga oshmadi.');document.getElementById('loginPassword').value='';enterAdmin(d.admin);}catch(err){showLoginError(err.message||'Serverga ulanib bo‘lmadi.');}finally{loginSubmit.disabled=false;loginSubmit.textContent='Tizimga kirish';}});
-document.getElementById('logoutButton').addEventListener('click',async()=>{try{await fetch(API_BASE+'/api/auth/logout',{method:'POST',credentials:'include'});}finally{adminShell.classList.remove('authenticated');loginScreen.style.display='grid';loginForm.reset();}});
-checkAdminSession();
-</script>
-<script>
-const titles={overview:"Markaziy boshqaruv paneli",users:"Foydalanuvchilar",institutions:"Ta’lim tashkilotlari",activity:"Faollik monitoringi",lessons:"Darslar monitoringi",reports:"Statistika va hisobotlar",settings:"Tizim sozlamalari"};
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('top-title').textContent=titles[id]||'Markaziy boshqaruv';document.getElementById('crumb').textContent=titles[id]||'Boshqaruv';document.getElementById('sidebar').classList.remove('open');}
+const SELF_ADMIN='https://dars-lab.khakimjonotayorov27.workers.dev/admin/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const MONTHS=['Yan','Fev','Mar','Apr','May','Iyun','Iyul','Avg','Sen','Okt','Noy','Dek'];
+const TYPES={lesson_created:['Yaratilgan darslar','Yangi dars yaratildi','▣'],plan_added:['Rejadagi vazifalar','Rejaga vazifa qo‘shildi','◷'],assessment_created:['Baholash namunalari','Baholash namunasi yaratildi','✓'],resource_saved:['O‘quv materiallari','O‘quv materiali saqlandi','▤'],reflection_saved:['Refleksiyalar','Dars refleksiyasi yozildi','✎']};
+const titles={overview:'Markaziy boshqaruv paneli',lessons:'Darslar monitoringi',activity:'Faollik monitoringi',reports:'Statistika va hisobotlar',settings:'Tizim sozlamalari'};
+let mode='login',data=null,timer=null,me=null;
+
+async function api(path,body){
+  const opt={method:body?'POST':'GET',credentials:'same-origin',headers:{}};
+  if(body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}
+  const r=await fetch(path,opt);let d={};try{d=await r.json()}catch{}
+  if(!r.ok){const e=new Error(d.error||'Server bilan bog‘lanib bo‘lmadi.');e.status=r.status;throw e}
+  return d;
+}
+function setMode(m,helpText){
+  mode=m;const setup=m==='setup',blocked=m==='blocked';
+  $('loginTitle').textContent=setup||blocked?'Birinchi administratorni yaratish':'Administrator kirishi';
+  $('loginLead').textContent=setup?'Panel birinchi marta sozlanmoqda. Login va yangi parolni o‘zingiz tanlang.':blocked?'Panel hali sozlanmagan.':'Markaziy boshqaruv paneliga kirish';
+  $('formFields').hidden=blocked;$('setupFields').hidden=!setup;$('confirmField').hidden=!setup;
+  $('loginPassword').autocomplete=setup?'new-password':'current-password';
+  $('loginSubmit').textContent=setup?'Administratorni yaratish':'Tizimga kirish';
+  $('loginHelp').textContent=helpText||(setup?'Parol kamida 12 belgi. Sozlash kodi faqat bir marta, birinchi administrator uchun ishlatiladi.':'');
+}
+function showLogin(){clearInterval(timer);$('adminShell').classList.remove('authenticated');$('loginScreen').style.display='grid'}
+function showError(m){const e=$('loginError');e.textContent=m;e.style.display=m?'block':'none'}
+async function init(){
+  try{
+    const s=await api('/api/auth/status');
+    if(s.authenticated)return enterAdmin(s.admin);
+    if(s.needsSetup)setMode(s.setupEnabled?'setup':'blocked',s.setupEnabled?'':'Cloudflare panelida dars-lab Worker’iga ADMIN_SETUP_CODE nomli maxfiy o‘zgaruvchi (Secret) qo‘shing, so‘ng sahifani yangilang.');
+    else setMode('login');
+  }catch(e){setMode('login');showError('Server bilan bog‘lanib bo‘lmadi. Sahifani keyinroq yangilang.')}
+  showLogin();
+}
+function enterAdmin(admin){
+  me=admin||{};$('loginScreen').style.display='none';$('adminShell').classList.add('authenticated');
+  $('adminAvatar').textContent=(me.login||'A').slice(0,2).toUpperCase();$('adminLogin').textContent=me.login||'—';$('pwUser').value=me.login||'';
+  $('adminLast').textContent=me.lastLoginAt?new Date(me.lastLoginAt).toLocaleString('uz-UZ'):'hozir';
+  load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},60000);
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();showError('');
+  const login=$('loginId').value.trim(),password=$('loginPassword').value;
+  if(!login||!password)return showError('Login va parolni kiriting.');
+  let body={login,password},path='/api/auth/login';
+  if(mode==='setup'){
+    if(password.length<12)return showError('Parol kamida 12 belgidan iborat bo‘lsin.');
+    if(password!==$('loginPassword2').value)return showError('Parollar bir xil emas.');
+    body.code=$('setupCode').value;path='/api/auth/setup';
+  }
+  const btn=$('loginSubmit'),label=btn.textContent;btn.disabled=true;btn.textContent='Tekshirilmoqda…';
+  try{const d=await api(path,body);$('loginForm').reset();enterAdmin(d.admin)}
+  catch(err){showError(err.message)}
+  finally{btn.disabled=false;btn.textContent=label}
+});
+$('logoutButton').addEventListener('click',async()=>{try{await api('/api/auth/logout',{})}catch{}setMode('login');showLogin()});
+$('refreshButton').addEventListener('click',()=>load());
+
+async function load(){
+  try{data=await api('/api/admin/summary');$('loadError').hidden=true;render()}
+  catch(e){if(e.status===401){setMode('login');showError('Sessiya tugagan. Qayta kiring.');return showLogin()}$('loadError').hidden=false;$('loadError').textContent='Ma’lumotlarni yuklab bo‘lmadi: '+e.message}
+}
+function rel(iso){const s=(Date.now()-new Date(iso))/1000;if(s<60)return 'hozirgina';if(s<3600)return Math.floor(s/60)+' daqiqa oldin';if(s<86400)return Math.floor(s/3600)+' soat oldin';return Math.floor(s/86400)+' kun oldin'}
+function lastMonths(){const r=[],d=new Date();for(let i=11;i>=0;i--){const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-i,1));r.push(x.toISOString().slice(0,7))}return r}
+function lastDays(){const r=[],t=Date.now();for(let i=29;i>=0;i--)r.push(new Date(t-i*86400000).toISOString().slice(0,10));return r}
+function bars(el,items){
+  const max=Math.max(1,...items.map(x=>x.v));
+  el.innerHTML=items.map(x=>'<div class="bar-col" title="'+esc(x.t+': '+fmt(x.v))+'"><span class="bar-val">'+(x.v?fmt(x.v):'')+'</span><div class="bar" style="height:'+(x.v?Math.max(4,x.v/max*100):0)+'%"></div><small>'+esc(x.l)+'</small></div>').join('');
+}
+function rows(el,list,cols,empty){el.innerHTML=list.length?list.map(cols).join(''):'<tr><td colspan="3" class="empty">'+(empty||'Hozircha ma’lumot yo‘q.')+'</td></tr>'}
+function render(){
+  const t=data.totals||{},dv=data.devices||{},lessons=t.lesson_created||0;
+  $('updatedAt').textContent='Yangilandi: '+new Date(data.generatedAt).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+  $('stLessons').textContent=fmt(lessons);
+  const mm=data.monthly||[],cur=mm.find(x=>x.month===new Date().toISOString().slice(0,7));
+  $('stLessonsSub').innerHTML='<span style="color:var(--muted)">shu oyda: </span>'+fmt(cur?cur.lessons:0);
+  $('stD30').textContent=fmt(dv.d30);$('stD30Sub').innerHTML='<span style="color:var(--muted)">oxirgi 7 kunda: </span>'+fmt(dv.d7);
+  $('stToday').textContent=fmt(dv.today);$('stTotal').textContent=fmt(dv.total);
+  $('acToday').textContent=fmt(dv.today);$('ac7').textContent=fmt(dv.d7);$('ac30').textContent=fmt(dv.d30);$('acTotal').textContent=fmt(dv.total);
+  const byMonth=Object.fromEntries(mm.map(x=>[x.month,x.lessons]));
+  bars($('monthBars'),lastMonths().map(m=>({v:byMonth[m]||0,l:MONTHS[+m.slice(5)-1],t:MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)})));
+  const byDay=Object.fromEntries((data.daily||[]).map(x=>[x.day,x.devices]));
+  bars($('dayBars'),lastDays().map((d,i)=>({v:byDay[d]||0,l:(i%5===4||i===29)?d.slice(8)+'.'+d.slice(5,7):'',t:d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4)})));
+  const rec=data.recent||[];
+  $('recent').innerHTML=rec.length?rec.map(r=>'<div class="event"><i class="event-dot"></i><div><b>'+esc((TYPES[r.type]||[,r.type])[1])+'</b><small>'+esc([r.subject,r.grade].filter(Boolean).join(' · '))+(r.subject||r.grade?' · ':'')+rel(r.at)+'</small></div></div>').join(''):'<div class="empty">Hozircha hodisa yo‘q.</div>';
+  const subj=data.subjects||[],sTotal=subj.reduce((a,b)=>a+b.count,0)||1;
+  rows($('subjectRows'),subj,x=>{const p=Math.round(x.count/sTotal*100);return '<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.count)+'</td><td><div class="share"><div class="progress"><span style="width:'+p+'%"></span></div>'+p+'%</div></td></tr>'});
+  rows($('eduRows'),data.edu||[],x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.count)+'</td></tr>');
+  rows($('gradeRows'),data.grades||[],x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.count)+'</td></tr>');
+  $('typeCards').innerHTML=Object.entries(TYPES).map(([k,v])=>'<div class="card"><div class="stat-top">'+esc(v[0])+' <span class="stat-icon">'+v[2]+'</span></div><div class="stat-num">'+fmt(t[k]||0)+'</div></div>').join('');
+}
+function csvCell(v){v=String(v??'');return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+$('csvButton').addEventListener('click',()=>{
+  if(!data)return;const L=[],add=(...c)=>L.push(c.map(csvCell).join(';'));const t=data.totals||{},dv=data.devices||{};
+  add('Bo‘lim','Ko‘rsatkich','Qiymat');
+  Object.entries(TYPES).forEach(([k,v])=>add('Jami',v[0],t[k]||0));
+  add('Qurilmalar','Bugun',dv.today||0);add('Qurilmalar','7 kun',dv.d7||0);add('Qurilmalar','30 kun',dv.d30||0);add('Qurilmalar','Jami',dv.total||0);
+  (data.monthly||[]).forEach(x=>{add('Oylik darslar',x.month,x.lessons);add('Oylik faol qurilmalar',x.month,x.devices)});
+  (data.daily||[]).forEach(x=>add('Kunlik faol qurilmalar',x.day,x.devices));
+  (data.subjects||[]).forEach(x=>add('Fan',x.name,x.count));(data.edu||[]).forEach(x=>add('Ta’lim turi',x.name,x.count));(data.grades||[]).forEach(x=>add('Sinf/kurs',x.name,x.count));
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.href=u;a.download='dars-lab-statistika-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(u);
+});
+$('pwForm').addEventListener('submit',async e=>{
+  e.preventDefault();const msg=$('pwMsg'),next=$('pwNext').value;msg.className='form-msg';
+  if(next.length<12){msg.textContent='Yangi parol kamida 12 belgidan iborat bo‘lsin.';msg.classList.add('bad');return}
+  if(next!==$('pwNext2').value){msg.textContent='Yangi parollar bir xil emas.';msg.classList.add('bad');return}
+  try{await api('/api/auth/password',{current:$('pwCurrent').value,next});$('pwForm').reset();$('pwUser').value=me.login||'';msg.textContent='Parol almashtirildi. Boshqa qurilmalardagi sessiyalar yopildi.';msg.classList.add('good')}
+  catch(err){msg.textContent=err.message;msg.classList.add('bad')}
+});
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('top-title').textContent=titles[id];$('crumb').textContent=id==='overview'?'Umumiy ko‘rinish':titles[id];$('sidebar').classList.remove('open');window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.getElementById('menu').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
-document.getElementById('userSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#userTable tbody tr').forEach(r=>r.classList.toggle('hidden',!r.innerText.toLowerCase().includes(q)));});
+$('menu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+init();
 </script>
 </body></html>

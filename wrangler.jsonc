@@ -1,0 +1,16 @@
+{
+  // DARS LAB — Cloudflare Workers sozlamasi (statik sayt + /api/* uchun Worker + D1 bazasi)
+  "name": "dars-lab",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dars-lab-db", "database_id": "cd65acf4-407c-4bb1-8f5c-2cc010b58050" }
+  ],
+  "observability": { "enabled": true }
+  // Maxfiy o'zgaruvchi: ADMIN_SETUP_CODE — faqat Cloudflare panelida (Settings -> Variables and Secrets) o'rnatiladi.
+}

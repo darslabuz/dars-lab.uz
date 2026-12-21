@@ -1,0 +1,318 @@
+// DARS LAB — Cloudflare Worker: anonim statistika va markaziy admin API.
+// Statik sahifalar (index.html, admin/) Workers Assets orqali beriladi; bu kod faqat /api/* ga javob beradi.
+
+const SESSION_COOKIE = '__Host-dl_admin';
+const SESSION_SECONDS = 8 * 60 * 60;
+const PBKDF2_ITER = 100000;
+const MAX_FAILED_LOGINS = 8;
+const MAX_EVENTS_PER_DEVICE_DAY = 300;
+const EVENT_TYPES = new Set(['visit', 'lesson_created', 'plan_added', 'assessment_created', 'resource_saved', 'reflection_saved']);
+const PUBLIC_ORIGINS = ['https://darslabuz.github.io'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const LOGIN_RE = /^[A-Za-z0-9._-]{3,40}$/;
+
+export const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY, login TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), last_login_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE, expires_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts (ip, created_at)`,
+  `CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, device TEXT NOT NULL, type TEXT NOT NULL, subject TEXT, grade TEXT, edu TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE INDEX IF NOT EXISTS idx_events_device ON events (device, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_events_type ON events (type, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_events_created ON events (created_at)`
+];
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith('/api/')) return new Response('Topilmadi', { status: 404 });
+    try {
+      return await route(req, env, url);
+    } catch (err) {
+      console.error(err && err.stack || err);
+      return json({ error: 'Serverda kutilmagan xatolik yuz berdi.' }, 500);
+    }
+  }
+};
+
+async function route(req, env, url) {
+  const p = url.pathname, m = req.method;
+  if (p === '/api/events') return events(req, env, url);
+  if (p === '/api/health' && m === 'GET') return json({ status: 'ok' });
+  if (m !== 'GET' && req.headers.get('Origin') !== url.origin) return json({ error: 'So‘rov manbasi ruxsat etilmagan.' }, 403);
+  if (p === '/api/auth/status' && m === 'GET') return authStatus(req, env);
+  if (p === '/api/auth/setup' && m === 'POST') return setup(req, env);
+  if (p === '/api/auth/login' && m === 'POST') return login(req, env);
+  if (p === '/api/auth/logout' && m === 'POST') return logout(req, env);
+  if (p === '/api/auth/password' && m === 'POST') return changePassword(req, env);
+  if (p === '/api/admin/summary' && m === 'GET') return summary(req, env);
+  return json({ error: 'Topilmadi.' }, 404);
+}
+
+// ---------- Anonim hodisalar (asosiy saytdan) ----------
+async function events(req, env, url) {
+  const origin = req.headers.get('Origin');
+  const allowed = !!origin && (origin === url.origin || PUBLIC_ORIGINS.includes(origin));
+  const cors = allowed ? {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin'
+  } : {};
+  if (req.method === 'OPTIONS') return new Response(null, { status: allowed ? 204 : 403, headers: cors });
+  if (req.method !== 'POST') return json({ error: 'Faqat POST.' }, 405, cors);
+  if (!allowed) return json({ error: 'So‘rov manbasi ruxsat etilmagan.' }, 403);
+  const body = await readJson(req, 2048);
+  const device = String(body && body.device || '');
+  const type = String(body && body.type || '');
+  if (!UUID_RE.test(device) || !EVENT_TYPES.has(type)) return json({ error: 'Noto‘g‘ri so‘rov.' }, 400, cors);
+
+  const today = await env.DB.prepare(
+    `SELECT COUNT(*) AS n, SUM(type = 'visit') AS visits FROM events WHERE device = ? AND created_at >= date('now')`
+  ).bind(device).first();
+  if (Number(today.n) >= MAX_EVENTS_PER_DEVICE_DAY) return json({ error: 'Kunlik limit.' }, 429, cors);
+  if (type === 'visit' && Number(today.visits) > 0) return new Response(null, { status: 204, headers: cors });
+
+  const lesson = type === 'lesson_created';
+  await env.DB.prepare(`INSERT INTO events (device, type, subject, grade, edu) VALUES (?, ?, ?, ?, ?)`)
+    .bind(device, type, lesson ? clean(body.subject) : null, lesson ? clean(body.grade) : null, lesson ? clean(body.edu) : null)
+    .run();
+  return new Response(null, { status: 204, headers: cors });
+}
+
+// ---------- Admin autentifikatsiyasi ----------
+async function authStatus(req, env) {
+  const admins = await adminCount(env);
+  const session = await getSession(req, env);
+  return json({
+    needsSetup: admins === 0,
+    setupEnabled: admins === 0 && !!env.ADMIN_SETUP_CODE,
+    authenticated: !!session,
+    admin: session ? { login: session.login, lastLoginAt: iso(session.last_login_at) } : null
+  });
+}
+
+async function setup(req, env) {
+  if (await adminCount(env) > 0) return json({ error: 'Administrator allaqachon yaratilgan.' }, 409);
+  if (!env.ADMIN_SETUP_CODE) return json({ error: 'Sozlash kodi Cloudflare’da o‘rnatilmagan.' }, 403);
+  const ip = clientIp(req);
+  if (await tooManyAttempts(env, ip)) return json({ error: 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.' }, 429);
+  const b = await readJson(req, 4096) || {};
+  if (!(await sameSecret(String(b.code || ''), String(env.ADMIN_SETUP_CODE)))) {
+    await recordFailure(env, ip);
+    return json({ error: 'Sozlash kodi noto‘g‘ri.' }, 401);
+  }
+  const loginName = String(b.login || '').trim();
+  const password = String(b.password || '');
+  if (!LOGIN_RE.test(loginName)) return json({ error: 'Login 3–40 belgi: lotin harfi, raqam, nuqta, chiziqcha.' }, 400);
+  const pwError = passwordProblem(password);
+  if (pwError) return json({ error: pwError }, 400);
+  const res = await env.DB.prepare(
+    `INSERT INTO admins (login, pass_hash) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM admins)`
+  ).bind(loginName, await hashPassword(password)).run();
+  if (!res.meta || !res.meta.changes) return json({ error: 'Administrator allaqachon yaratilgan.' }, 409);
+  const admin = await env.DB.prepare(`SELECT id, login FROM admins WHERE login = ?`).bind(loginName).first();
+  return startSession(env, admin);
+}
+
+async function login(req, env) {
+  const ip = clientIp(req);
+  if (await tooManyAttempts(env, ip)) return json({ error: 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.' }, 429);
+  const b = await readJson(req, 4096) || {};
+  const loginName = String(b.login || '').trim();
+  const password = String(b.password || '');
+  if (!loginName || !password || password.length > 200) return json({ error: 'Login va parolni kiriting.' }, 400);
+  const admin = await env.DB.prepare(`SELECT id, login, pass_hash FROM admins WHERE login = ?`).bind(loginName).first();
+  const ok = admin ? await verifyPassword(password, admin.pass_hash) : (await hashPassword(password), false);
+  if (!ok) {
+    await recordFailure(env, ip);
+    return json({ error: 'Login yoki parol noto‘g‘ri.' }, 401);
+  }
+  await env.DB.prepare(`DELETE FROM login_attempts WHERE ip = ? OR created_at < datetime('now', '-1 day')`).bind(ip).run();
+  return startSession(env, admin);
+}
+
+async function logout(req, env) {
+  const token = readCookie(req, SESSION_COOKIE);
+  if (token) await env.DB.prepare(`DELETE FROM sessions WHERE token_hash = ?`).bind(await sha256Hex(token)).run();
+  return json({ authenticated: false }, 200, { 'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
+}
+
+async function changePassword(req, env) {
+  const session = await getSession(req, env);
+  if (!session) return json({ error: 'Avval tizimga kiring.' }, 401);
+  const ip = clientIp(req);
+  if (await tooManyAttempts(env, ip)) return json({ error: 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.' }, 429);
+  const b = await readJson(req, 4096) || {};
+  const admin = await env.DB.prepare(`SELECT pass_hash FROM admins WHERE id = ?`).bind(session.admin_id).first();
+  if (!admin || !(await verifyPassword(String(b.current || ''), admin.pass_hash))) {
+    await recordFailure(env, ip);
+    return json({ error: 'Joriy parol noto‘g‘ri.' }, 401);
+  }
+  const pwError = passwordProblem(String(b.next || ''));
+  if (pwError) return json({ error: pwError }, 400);
+  const tokenHash = await sha256Hex(readCookie(req, SESSION_COOKIE));
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE admins SET pass_hash = ? WHERE id = ?`).bind(await hashPassword(String(b.next)), session.admin_id),
+    env.DB.prepare(`DELETE FROM sessions WHERE admin_id = ? AND token_hash <> ?`).bind(session.admin_id, tokenHash)
+  ]);
+  return json({ ok: true });
+}
+
+async function startSession(env, admin) {
+  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM sessions WHERE expires_at < datetime('now')`),
+    env.DB.prepare(`INSERT INTO sessions (token_hash, admin_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_SECONDS} seconds'))`)
+      .bind(await sha256Hex(token), admin.id),
+    env.DB.prepare(`UPDATE admins SET last_login_at = datetime('now') WHERE id = ?`).bind(admin.id)
+  ]);
+  return json({ authenticated: true, admin: { login: admin.login } }, 200, {
+    'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`
+  });
+}
+
+async function getSession(req, env) {
+  const token = readCookie(req, SESSION_COOKIE);
+  if (!token) return null;
+  return env.DB.prepare(
+    `SELECT s.admin_id, a.login, a.last_login_at FROM sessions s JOIN admins a ON a.id = s.admin_id
+     WHERE s.token_hash = ? AND s.expires_at > datetime('now')`
+  ).bind(await sha256Hex(token)).first();
+}
+
+// ---------- Statistika ----------
+async function summary(req, env) {
+  if (!(await getSession(req, env))) return json({ error: 'Avval tizimga kiring.' }, 401);
+  const q = (sql) => env.DB.prepare(sql);
+  const [totals, devices, monthly, daily, subjects, edu, grades, recent] = await env.DB.batch([
+    q(`SELECT type, COUNT(*) AS n FROM events WHERE type <> 'visit' GROUP BY type`),
+    q(`SELECT COUNT(DISTINCT device) AS total,
+              COUNT(DISTINCT CASE WHEN created_at >= date('now') THEN device END) AS today,
+              COUNT(DISTINCT CASE WHEN created_at >= datetime('now', '-7 days') THEN device END) AS d7,
+              COUNT(DISTINCT CASE WHEN created_at >= datetime('now', '-30 days') THEN device END) AS d30
+       FROM events`),
+    q(`SELECT strftime('%Y-%m', created_at) AS month, SUM(type = 'lesson_created') AS lessons, COUNT(DISTINCT device) AS devices
+       FROM events WHERE created_at >= date('now', 'start of month', '-11 months') GROUP BY month ORDER BY month`),
+    q(`SELECT date(created_at) AS day, COUNT(DISTINCT device) AS devices, SUM(type <> 'visit') AS actions
+       FROM events WHERE created_at >= date('now', '-29 days') GROUP BY day ORDER BY day`),
+    q(`SELECT MIN(subject) AS name, COUNT(*) AS n FROM events WHERE type = 'lesson_created' AND subject IS NOT NULL
+       GROUP BY lower(subject) ORDER BY n DESC LIMIT 15`),
+    q(`SELECT MIN(edu) AS name, COUNT(*) AS n FROM events WHERE type = 'lesson_created' AND edu IS NOT NULL
+       GROUP BY lower(edu) ORDER BY n DESC LIMIT 10`),
+    q(`SELECT MIN(grade) AS name, COUNT(*) AS n FROM events WHERE type = 'lesson_created' AND grade IS NOT NULL
+       GROUP BY lower(grade) ORDER BY n DESC LIMIT 15`),
+    q(`SELECT type, subject, grade, created_at FROM events WHERE type <> 'visit' ORDER BY created_at DESC, id DESC LIMIT 12`)
+  ]);
+  const rows = (r) => (r && r.results) || [];
+  const d = rows(devices)[0] || {};
+  return json({
+    totals: Object.fromEntries(rows(totals).map((r) => [r.type, Number(r.n)])),
+    devices: { total: Number(d.total || 0), today: Number(d.today || 0), d7: Number(d.d7 || 0), d30: Number(d.d30 || 0) },
+    monthly: rows(monthly).map((r) => ({ month: r.month, lessons: Number(r.lessons || 0), devices: Number(r.devices || 0) })),
+    daily: rows(daily).map((r) => ({ day: r.day, devices: Number(r.devices || 0), actions: Number(r.actions || 0) })),
+    subjects: rows(subjects).map(named),
+    edu: rows(edu).map(named),
+    grades: rows(grades).map(named),
+    recent: rows(recent).map((r) => ({ type: r.type, subject: r.subject, grade: r.grade, at: iso(r.created_at) })),
+    generatedAt: new Date().toISOString()
+  }, 200, { 'Cache-Control': 'no-store' });
+}
+
+// ---------- Yordamchilar ----------
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', ...headers }
+  });
+}
+
+async function readJson(req, maxBytes) {
+  try {
+    const text = await req.text();
+    if (text.length > maxBytes) return null;
+    const v = JSON.parse(text);
+    return v && typeof v === 'object' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function clean(v) {
+  const s = String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return s || null;
+}
+
+function named(r) { return { name: r.name, count: Number(r.n) }; }
+function iso(sqlTime) { return sqlTime ? String(sqlTime).replace(' ', 'T') + 'Z' : null; }
+function clientIp(req) { return req.headers.get('CF-Connecting-IP') || 'unknown'; }
+
+async function adminCount(env) {
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM admins`).first();
+  return Number(r && r.n || 0);
+}
+
+async function tooManyAttempts(env, ip) {
+  const r = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND created_at > datetime('now', '-15 minutes')`
+  ).bind(ip).first();
+  return Number(r && r.n || 0) >= MAX_FAILED_LOGINS;
+}
+
+async function recordFailure(env, ip) {
+  await env.DB.prepare(`INSERT INTO login_attempts (ip) VALUES (?)`).bind(ip).run();
+}
+
+function passwordProblem(pw) {
+  if (pw.length < 12) return 'Parol kamida 12 belgidan iborat bo‘lsin.';
+  if (pw.length > 200) return 'Parol juda uzun.';
+  return null;
+}
+
+function readCookie(req, name) {
+  const header = req.headers.get('Cookie') || '';
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return '';
+}
+
+async function pbkdf2(password, salt, iterations) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
+}
+
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${PBKDF2_ITER}$${b64(salt)}$${b64(await pbkdf2(password, salt, PBKDF2_ITER))}`;
+}
+
+async function verifyPassword(password, stored) {
+  const [alg, iter, salt, hash] = String(stored).split('$');
+  if (alg !== 'pbkdf2' || !salt || !hash) return false;
+  return bytesEqual(await pbkdf2(password, unb64(salt), Number(iter)), unb64(hash));
+}
+
+async function sameSecret(a, b) {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))]);
+  return bytesEqual(new Uint8Array(ha), new Uint8Array(hb));
+}
+
+function bytesEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+async function sha256Hex(s) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  return Array.from(h, (x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+function b64(bytes) { return btoa(String.fromCharCode(...bytes)); }
+function unb64(s) { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
+function b64url(bytes) { return b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }

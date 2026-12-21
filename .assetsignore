@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.gitattributes
+.assetsignore
+.wrangler
+node_modules
+backend
+worker
+wrangler.jsonc
+render.yaml
+README.md
