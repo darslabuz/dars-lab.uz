@@ -88,7 +88,7 @@
      <form id="pwForm" class="pw-form" novalidate>
       <input type="text" autocomplete="username" id="pwUser" hidden>
       <label for="pwCurrent">Joriy parol</label><input id="pwCurrent" type="password" autocomplete="current-password" required>
-      <label for="pwNext">Yangi parol (kamida 12 belgi)</label><input id="pwNext" type="password" autocomplete="new-password" required>
+      <label for="pwNext">Yangi parol</label><input id="pwNext" type="password" autocomplete="new-password" required>
       <label for="pwNext2">Yangi parolni takrorlang</label><input id="pwNext2" type="password" autocomplete="new-password" required>
       <button class="btn" type="submit">Parolni saqlash</button>
       <div class="form-msg" id="pwMsg" role="status"></div>
@@ -123,7 +123,7 @@ function setMode(m,helpText){
   $('formFields').hidden=blocked;$('setupFields').hidden=!setup;$('confirmField').hidden=!setup;
   $('loginPassword').autocomplete=setup?'new-password':'current-password';
   $('loginSubmit').textContent=setup?'Administratorni yaratish':'Tizimga kirish';
-  $('loginHelp').textContent=helpText||(setup?'Parol kamida 12 belgi. Sozlash kodi faqat bir marta, birinchi administrator uchun ishlatiladi.':'');
+  $('loginHelp').textContent=helpText||(setup?'Sozlash kodi faqat bir marta, birinchi administrator uchun ishlatiladi.':'');
 }
 function showLogin(){clearInterval(timer);$('adminShell').classList.remove('authenticated');$('loginScreen').style.display='grid'}
 function showError(m){const e=$('loginError');e.textContent=m;e.style.display=m?'block':'none'}
@@ -148,7 +148,7 @@ $('loginForm').addEventListener('submit',async e=>{
   if(!login||!password)return showError('Login va parolni kiriting.');
   let body={login,password},path='/api/auth/login';
   if(mode==='setup'){
-    if(password.length<12)return showError('Parol kamida 12 belgidan iborat bo‘lsin.');
+    if(!password)return showError('Parolni kiriting.');
     if(password!==$('loginPassword2').value)return showError('Parollar bir xil emas.');
     body.code=$('setupCode').value;path='/api/auth/setup';
   }
@@ -207,7 +207,7 @@ $('csvButton').addEventListener('click',()=>{
 });
 $('pwForm').addEventListener('submit',async e=>{
   e.preventDefault();const msg=$('pwMsg'),next=$('pwNext').value;msg.className='form-msg';
-  if(next.length<12){msg.textContent='Yangi parol kamida 12 belgidan iborat bo‘lsin.';msg.classList.add('bad');return}
+  if(!next){msg.textContent='Yangi parolni kiriting.';msg.classList.add('bad');return}
   if(next!==$('pwNext2').value){msg.textContent='Yangi parollar bir xil emas.';msg.classList.add('bad');return}
   try{await api('/api/auth/password',{current:$('pwCurrent').value,next});$('pwForm').reset();$('pwUser').value=me.login||'';msg.textContent='Parol almashtirildi. Boshqa qurilmalardagi sessiyalar yopildi.';msg.classList.add('good')}
   catch(err){msg.textContent=err.message;msg.classList.add('bad')}

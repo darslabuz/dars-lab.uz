@@ -265,7 +265,7 @@ async function recordFailure(env, ip) {
 }
 
 function passwordProblem(pw) {
-  if (pw.length < 12) return 'Parol kamida 12 belgidan iborat bo‘lsin.';
+  if (!pw) return 'Parolni kiriting.';
   if (pw.length > 200) return 'Parol juda uzun.';
   return null;
 }
