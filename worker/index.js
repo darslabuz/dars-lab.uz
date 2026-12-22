@@ -99,7 +99,7 @@ async function setup(req, env) {
   const ip = clientIp(req);
   if (await tooManyAttempts(env, ip)) return json({ error: 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.' }, 429);
   const b = await readJson(req, 4096) || {};
-  if (!(await sameSecret(String(b.code || ''), String(env.ADMIN_SETUP_CODE)))) {
+  if (!(await sameSecret(String(b.code || '').trim(), String(env.ADMIN_SETUP_CODE).trim()))) {
     await recordFailure(env, ip);
     return json({ error: 'Sozlash kodi noto‘g‘ri.' }, 401);
   }

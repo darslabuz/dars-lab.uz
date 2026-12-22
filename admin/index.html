@@ -18,7 +18,7 @@
   <h1 id="loginTitle">Administrator kirishi</h1>
   <p id="loginLead">Markaziy boshqaruv paneliga kirish</p>
   <div id="formFields">
-   <div id="setupFields" hidden><label for="setupCode">Sozlash kodi</label><input id="setupCode" type="password" autocomplete="off" placeholder="Cloudflare’da o‘rnatilgan kod"></div>
+   <div id="setupFields" hidden><label for="setupCode">Sozlash kodi</label><input id="setupCode" type="password" autocomplete="off" placeholder="Cloudflare’da o‘rnatilgan kod"><label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="showCode" type="checkbox" style="width:auto;min-height:0;margin:0" onchange="document.getElementById('setupCode').type=this.checked?'text':'password'">Kodni ko‘rsatish</label></div>
    <label for="loginId">Login</label><input id="loginId" name="username" autocomplete="username" placeholder="Administrator logini" required>
    <label for="loginPassword">Parol</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parolingiz" required>
    <div id="confirmField" hidden><label for="loginPassword2">Parolni takrorlang</label><input id="loginPassword2" type="password" autocomplete="new-password" placeholder="Parolni qayta kiriting"></div>
