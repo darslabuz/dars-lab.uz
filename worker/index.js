@@ -6,6 +6,9 @@ const SESSION_SECONDS = 8 * 60 * 60;
 const PBKDF2_ITER = 100000;
 const MAX_FAILED_LOGINS = 8;
 const MAX_EVENTS_PER_DEVICE_DAY = 300;
+const AI_MODEL = '@cf/openai/gpt-oss-120b';
+const AI_PER_IP_DAY = 40;
+const AI_TOTAL_DAY = 200;
 const EVENT_TYPES = new Set(['visit', 'lesson_created', 'plan_added', 'assessment_created', 'resource_saved', 'reflection_saved']);
 const PUBLIC_ORIGINS = ['https://darslabuz.github.io'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -16,6 +19,8 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE, expires_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts (ip, created_at)`,
+  `CREATE TABLE IF NOT EXISTS ai_usage (ip TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE INDEX IF NOT EXISTS idx_ai_usage ON ai_usage (created_at, ip)`,
   `CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, device TEXT NOT NULL, type TEXT NOT NULL, subject TEXT, grade TEXT, edu TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE INDEX IF NOT EXISTS idx_events_device ON events (device, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_events_type ON events (type, created_at)`,
@@ -38,6 +43,7 @@ export default {
 async function route(req, env, url) {
   const p = url.pathname, m = req.method;
   if (p === '/api/events') return events(req, env, url);
+  if (p === '/api/ai') return ai(req, env, url);
   if (p === '/api/health' && m === 'GET') return json({ status: 'ok' });
   if (m !== 'GET' && req.headers.get('Origin') !== url.origin) return json({ error: 'So‘rov manbasi ruxsat etilmagan.' }, 403);
   if (p === '/api/auth/status' && m === 'GET') return authStatus(req, env);
@@ -79,6 +85,102 @@ async function events(req, env, url) {
     .bind(device, type, lesson ? clean(body.subject) : null, lesson ? clean(body.grade) : null, lesson ? clean(body.edu) : null)
     .run();
   return new Response(null, { status: 204, headers: cors });
+}
+
+// ---------- AI yordamchi (Cloudflare Workers AI) ----------
+const AI_SYSTEM = 'Siz o‘zbek o‘qituvchilariga yordam beruvchi tajribali metodistsiz. Faqat o‘zbek tilida, lotin yozuvida, sodda va aniq yozing. Ilmiy faktlar va formulalarda xato qilmang, ishonchingiz komil bo‘lmasa shuni ayting. Jadval va Markdown sarlavhalaridan foydalanmang.';
+
+async function ai(req, env, url) {
+  const origin = req.headers.get('Origin');
+  const allowed = !!origin && (origin === url.origin || PUBLIC_ORIGINS.includes(origin));
+  const cors = allowed ? {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin'
+  } : {};
+  if (req.method === 'OPTIONS') return new Response(null, { status: allowed ? 204 : 403, headers: cors });
+  if (req.method !== 'POST') return json({ error: 'Faqat POST.' }, 405, cors);
+  if (!allowed) return json({ error: 'So‘rov manbasi ruxsat etilmagan.' }, 403);
+  if (!env.AI) return json({ error: 'AI yordamchi ulanmagan.' }, 503, cors);
+  const body = await readJson(req, 12000);
+  const task = body && aiTask(body);
+  if (!task) return json({ error: 'Noto‘g‘ri so‘rov.' }, 400, cors);
+
+  const ip = clientIp(req);
+  const used = await env.DB.prepare(
+    `SELECT COUNT(*) AS total, SUM(ip = ?) AS mine FROM ai_usage WHERE created_at >= date('now')`
+  ).bind(ip).first();
+  if (Number(used.mine) >= AI_PER_IP_DAY || Number(used.total) >= AI_TOTAL_DAY) {
+    return json({ error: 'Bugungi AI so‘rovlari limiti tugadi. Ertaga qayta urinib ko‘ring.' }, 429, cors);
+  }
+  await env.DB.prepare(`INSERT INTO ai_usage (ip) VALUES (?)`).bind(ip).run();
+
+  let text = '';
+  try {
+    const r = await env.AI.run(AI_MODEL, { messages: task.messages, max_tokens: task.maxTokens, reasoning_effort: 'low' });
+    text = String(r?.choices?.[0]?.message?.content || r?.response || '').trim();
+  } catch (err) {
+    console.error('AI', err && err.message || err);
+  }
+  const result = text && task.parse(text);
+  if (!result) return json({ error: 'AI javob bera olmadi. Birozdan so‘ng qayta urinib ko‘ring.' }, 502, cors);
+  return json(result, 200, cors);
+}
+
+function cut(v, n) { return String(v ?? '').trim().slice(0, n); }
+function strings(v, max) { return Array.isArray(v) ? v.map(x => cut(x, 400)).filter(Boolean).slice(0, max) : []; }
+function jsonIn(text) {
+  try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { return null; }
+}
+
+function aiTask(b) {
+  const sys = extra => ({ role: 'system', content: extra ? AI_SYSTEM + ' ' + extra : AI_SYSTEM });
+  if (b.mode === 'chat') {
+    const list = (Array.isArray(b.messages) ? b.messages : []).slice(-6)
+      .map(m => ({ role: m && m.role === 'assistant' ? 'assistant' : 'user', content: cut(m && m.content, 1200) }))
+      .filter(m => m.content);
+    if (!list.length || list[list.length - 1].role !== 'user') return null;
+    const about = cut(b.about, 200);
+    return {
+      messages: [sys('Javob 180 so‘zdan oshmasin.' + (about ? ' O‘qituvchi hozir ishlayotgan dars: ' + about : '')), ...list],
+      maxTokens: 1200,
+      parse: t => ({ reply: t.slice(0, 4000) })
+    };
+  }
+  if (b.mode === 'lesson') {
+    const l = {
+      talim_turi: cut(b.edu, 60), fan: cut(b.subject, 80), sinf: cut(b.grade, 40), mavzu: cut(b.topic, 200),
+      davomiylik: cut(b.duration, 20), yondashuv: cut(b.approach, 60), daraja: cut(b.level, 40), talab: cut(b.needs, 600)
+    };
+    if (!l.fan || !l.sinf || !l.mavzu) return null;
+    return {
+      messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
+        'Quyidagi dars uchun ishlanma tuzing: ' + JSON.stringify(l) + '. JSON shakli: {"goals":"maqsad","outcomes":["3-4 natija"],"stages":[["bosqich nomi",daqiqa]],"activities":"o‘qituvchi va o‘quvchi faoliyati, topshiriqlar","assessment":"baholash usuli","criteria":["3-4 mezon"]}. Bosqich daqiqalari yig‘indisi dars davomiyligiga teng bo‘lsin.' }],
+      maxTokens: 3000,
+      parse: t => {
+        const j = jsonIn(t);
+        if (!j) return null;
+        const stages = (Array.isArray(j.stages) ? j.stages : [])
+          .filter(s => Array.isArray(s) && s[0]).map(s => [cut(s[0], 200), parseInt(s[1], 10) || 0]).slice(0, 10);
+        const out = { goals: cut(j.goals, 800), outcomes: strings(j.outcomes, 6), stages, activities: cut(j.activities, 3000),
+          assessment: cut(j.assessment, 1200), criteria: strings(j.criteria, 6) };
+        return out.goals && out.outcomes.length && stages.length ? out : null;
+      }
+    };
+  }
+  if (b.mode === 'assessment') {
+    const topic = cut(b.topic, 200), type = cut(b.type, 60);
+    if (!topic) return null;
+    return {
+      messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
+        'Mavzu: ' + topic + '. Baholash turi: ' + type + '. Shu turga mos 5 ta band tuzing (test bo‘lsa A–D variantlar va to‘g‘ri javob bilan, rubrika bo‘lsa mezon va ballar bilan). JSON shakli: {"questions":["..."]}' }],
+      maxTokens: 2500,
+      parse: t => { const q = strings(jsonIn(t)?.questions, 8); return q.length ? { questions: q } : null; }
+    };
+  }
+  return null;
 }
 
 // ---------- Admin autentifikatsiyasi ----------

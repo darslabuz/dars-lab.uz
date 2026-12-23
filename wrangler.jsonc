@@ -8,6 +8,7 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   },
+  "ai": { "binding": "AI" },
   "d1_databases": [
     { "binding": "DB", "database_name": "dars-lab-db", "database_id": "cd65acf4-407c-4bb1-8f5c-2cc010b58050" }
   ],
