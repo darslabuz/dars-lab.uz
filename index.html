@@ -299,7 +299,18 @@ criteria:['O‘lchov asboblarini to‘g‘ri va xavfsiz ulaydi.','Jadval va graf
 needs:'Jihozlar: tok manbai, 10 Ω rezistor, ampermetr, voltmetr, kalit, ulovchi simlar. Jihoz yetmasa, virtual laboratoriya (PhET “Ohm’s Law”) dan foydalaning.',
 created:new Date().toISOString(),status:'saved'}}
 function seedSample(){if(localStorage.getItem('darslab_sample_v1'))return;if(!db.lessons.some(x=>x.id===SAMPLE_ID))db.lessons.push(sampleLesson());localStorage.setItem(K,JSON.stringify(db));localStorage.setItem('darslab_sample_v1','1')}
+function seedExtras(){if(localStorage.getItem('darslab_sample_v2'))return;
+let add=(k,item)=>{if(!db[k].some(x=>x.id===item.id))db[k].push(item)},now=new Date().toISOString(),next=new Date(Date.now()+86400000).toISOString().slice(0,10);
+add('plans',{id:'sample-plan',date:next,title:'Namuna: 8-sinf fizika — Om qonuni darsi (jihozlarni tayyorlash va tajribani o‘tkazish)'});
+add('assessments',{id:'sample-assessment',topic:'Namuna: Om qonuni, 8-sinf',type:'Test savollari',date:now,questions:[
+'Om qonuni formulasi qaysi?\nA) I = U·R   B) I = U/R   C) I = R/U   D) I = U + R\nJavob: B',
+'Qarshilik birligi nima?\nA) Amper   B) Volt   C) Om   D) Vatt\nJavob: C',
+'U = 12 V, R = 4 Ω. Tok kuchi nechaga teng?\nA) 3 A   B) 48 A   C) 8 A   D) 0,33 A\nJavob: A',
+'Qarshilik o‘zgarmaganda kuchlanish 2 marta oshsa, tok kuchi qanday o‘zgaradi?\nA) 2 marta kamayadi   B) o‘zgarmaydi   C) 4 marta oshadi   D) 2 marta oshadi\nJavob: D',
+'Voltmetr zanjirga qanday ulanadi?\nA) ketma-ket   B) parallel   C) farqi yo‘q   D) ulanmaydi\nJavob: B']});
+add('resources',{id:'sample-resource',title:'Namuna: PhET — Om qonuni virtual laboratoriyasi',url:'https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_all.html',note:'Kuchlanish va qarshilikni o‘zgartirib, tok kuchini kuzatish. 8-sinf, Om qonuni darsining tajriba bosqichi uchun.',date:now});
+localStorage.setItem(K,JSON.stringify(db));localStorage.setItem('darslab_sample_v2','1')}
 function addSample(){if(db.lessons.some(x=>x.id===SAMPLE_ID))return openLesson(SAMPLE_ID);db.lessons.unshift(sampleLesson());persist();openLesson(SAMPLE_ID)}
 document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)chatSend()});
-seedSample();renderAll();trackVisit();
+seedSample();seedExtras();renderAll();trackVisit();
 </script></body></html>
