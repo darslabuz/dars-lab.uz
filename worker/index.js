@@ -130,10 +130,37 @@ async function ai(req, env, url) {
 }
 
 function cut(v, n) { return String(v ?? '').trim().slice(0, n); }
-function strings(v, max) { return Array.isArray(v) ? v.map(x => cut(x, 400)).filter(Boolean).slice(0, max) : []; }
+// Model taqiqqa qaramay LaTeX yozib qo‘yishi mumkin: oddiy matnga o‘giramiz.
+const LATEX = { times: '×', cdot: '·', div: '÷', pm: '±', approx: '≈', neq: '≠', le: '≤', leq: '≤', ge: '≥', geq: '≥', Omega: 'Ω', pi: 'π', Delta: 'Δ', alpha: 'α', beta: 'β', rightarrow: '→', to: '→', Rightarrow: '⇒', circ: '°', degree: '°', infty: '∞' };
+function plain(v) {
+  let s = String(v ?? '');
+  s = s.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname|boxed)\s*\{([^{}]*)\}/g, '$1');
+  const part = x => /^[\p{L}\p{N}.,]+$/u.test(x.trim()) ? x.trim() : '(' + x.trim() + ')';
+  for (let i = 0; i < 3; i++) {
+    s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) => part(a) + '/' + part(b));
+    s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, (m, a) => '√' + part(a));
+  }
+  return s.replace(/\\[\[\]()]/g, '')
+    .replace(/\$\$?([^$\n]+)\$\$?/g, '$1')
+    .replace(/\\(?:left|right)(?![a-z])/g, '')
+    .replace(/\\([A-Za-z]+)/g, (m, w) => Object.hasOwn(LATEX, w) ? LATEX[w] : m)
+    .replace(/\\[,;:! ]/g, ' ')
+    .replace(/\\%/g, '%')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function strings(v, max) { return Array.isArray(v) ? v.map(x => cut(plain(x).replace(/^\s*\d{1,2}[.)]\s+/, ''), 800)).filter(Boolean).slice(0, max) : []; }
 function jsonIn(text) {
   try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { return null; }
 }
+
+const ASSESS_RULES = {
+  'Test savollari': 'Aynan 5 ta test savoli tuzing: har birida A–D variantlar va to‘g‘ri javob.',
+  'Amaliy topshiriq': '5 ta amaliy topshiriq tuzing: o‘quvchi o‘zi bajaradi, hisoblaydi yoki biror narsa yasaydi. A, B, C, D variantli test tuzmang. Har birida vazifa va kutilayotgan natija bo‘lsin.',
+  'Baholash rubrikasi': '4–5 ta baholash mezonidan iborat rubrika tuzing: har bir bandda mezon nomi va 3, 2, 1 ball uchun tavsif. Test savoli tuzmang.',
+  'Formativ baholash': '5 ta formativ baholash savoli yoki qisqa topshirig‘ini tuzing: ochiq savollar, tushunishni tekshiradi. A, B, C, D variantli test tuzmang.'
+};
 
 function aiTask(b) {
   const sys = extra => ({ role: 'system', content: extra ? AI_SYSTEM + ' ' + extra : AI_SYSTEM });
@@ -146,7 +173,7 @@ function aiTask(b) {
     return {
       messages: [sys('Javob 180 so‘zdan oshmasin.' + (about ? ' O‘qituvchi hozir ishlayotgan dars: ' + about : '')), ...list],
       maxTokens: 1200,
-      parse: t => ({ reply: t.slice(0, 4000) })
+      parse: t => ({ reply: plain(t).slice(0, 4000) })
     };
   }
   if (b.mode === 'lesson') {
@@ -163,9 +190,9 @@ function aiTask(b) {
         const j = jsonIn(t);
         if (!j) return null;
         const stages = (Array.isArray(j.stages) ? j.stages : [])
-          .filter(s => Array.isArray(s) && s[0]).map(s => [cut(s[0], 200), parseInt(s[1], 10) || 0]).slice(0, 10);
-        const out = { goals: cut(j.goals, 800), outcomes: strings(j.outcomes, 6), stages, activities: cut(j.activities, 3000),
-          assessment: cut(j.assessment, 1200), criteria: strings(j.criteria, 6) };
+          .filter(s => Array.isArray(s) && s[0]).map(s => [cut(plain(s[0]), 200), parseInt(s[1], 10) || 0]).slice(0, 10);
+        const out = { goals: cut(plain(j.goals), 800), outcomes: strings(j.outcomes, 6), stages, activities: cut(plain(j.activities), 3000),
+          assessment: cut(plain(j.assessment), 1200), criteria: strings(j.criteria, 6) };
         return out.goals && out.outcomes.length && stages.length ? out : null;
       }
     };
@@ -175,7 +202,7 @@ function aiTask(b) {
     if (!topic) return null;
     return {
       messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
-        'Mavzu: ' + topic + '. Baholash turi: ' + type + '. Shu turga mos 5 ta band tuzing (test bo‘lsa A–D variantlar va to‘g‘ri javob bilan, rubrika bo‘lsa mezon va ballar bilan). Har bir hisob-kitobni o‘zingiz qayta yechib, to‘g‘ri javob harfi mos kelishini tekshiring. JSON shakli: {"questions":["..."]}' }],
+        'Mavzu: ' + topic + '. Baholash turi: ' + type + '. ' + (ASSESS_RULES[type] || ASSESS_RULES['Formativ baholash']) + ' Bandlar boshiga tartib raqami qo‘ymang. Har bir hisob-kitobni o‘zingiz qayta yechib, to‘g‘ri javob harfi mos kelishini tekshiring. JSON shakli: {"questions":["..."]}' }],
       maxTokens: 6000,
       effort: 'medium',
       parse: t => { const q = strings(jsonIn(t)?.questions, 8); return q.length ? { questions: q } : null; }
