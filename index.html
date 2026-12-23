@@ -253,7 +253,7 @@ document.getElementById('chat').scrollTop=wait.offsetTop-document.getElementById
 });
 }
 function addPlan(){let d=document.getElementById('planDate').value,t=document.getElementById('planTitle').value.trim();if(!d||!t)return toast('Sana va vazifani kiriting.');db.plans.push({id:crypto.randomUUID(),date:d,title:t});persist();track('plan_added');document.getElementById('planTitle').value='';toast('Reja saqlandi.')}
-function assessHtml(a){return '<div class="item"><div><b>'+esc(a.type)+' — '+esc(a.topic)+'</b><small style="white-space:pre-wrap">'+a.questions.map((q,i)=>(i+1)+'. '+esc(q)).join('\n\n')+'</small></div><span class="pill">Saqlandi</span></div>'}
+function assessHtml(a){return '<div class="item"><div><b>'+esc(a.type)+' — '+esc(a.topic)+'</b><small style="white-space:pre-wrap">'+a.questions.map((q,i)=>(i+1)+'. '+esc(q)).join('\n\n')+'</small></div><span class="pill">Saqlandi</span></div><p class="hint">AI tuzgan savol va javob kalitlarida xato bo‘lishi mumkin. O‘quvchilarga berishdan oldin tekshiring.</p>'}
 function viewAssessment(id){let a=db.assessments.find(x=>x.id===id);if(!a)return;let o=document.getElementById('assOutput');o.innerHTML=assessHtml(a);o.scrollIntoView({behavior:'smooth',block:'nearest'})}
 async function makeAssessment(){
 let topic=document.getElementById('assTopic').value.trim(),type=document.getElementById('assType').value;if(!topic)return toast('Mavzuni kiriting.');

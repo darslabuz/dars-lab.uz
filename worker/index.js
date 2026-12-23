@@ -88,7 +88,7 @@ async function events(req, env, url) {
 }
 
 // ---------- AI yordamchi (Cloudflare Workers AI) ----------
-const AI_SYSTEM = 'Siz o‘zbek o‘qituvchilariga yordam beruvchi tajribali metodistsiz. Faqat o‘zbek tilida, lotin yozuvida, sodda va aniq yozing. Ilmiy faktlar va formulalarda xato qilmang, ishonchingiz komil bo‘lmasa shuni ayting. Jadval va Markdown sarlavhalaridan foydalanmang.';
+const AI_SYSTEM = 'Siz o‘zbek o‘qituvchilariga yordam beruvchi tajribali metodistsiz. Faqat o‘zbek tilida, lotin yozuvida, sodda va aniq yozing. Ilmiy faktlar va formulalarda xato qilmang, ishonchingiz komil bo‘lmasa shuni ayting. Jadval, Markdown va LaTeX ishlatmang: kasrni 2/5, ildizni √ ko‘rinishida oddiy matnda yozing. Fizikada kuchlanishni U bilan belgilang.';
 
 async function ai(req, env, url) {
   const origin = req.headers.get('Origin');
@@ -119,7 +119,7 @@ async function ai(req, env, url) {
 
   let text = '';
   try {
-    const r = await env.AI.run(AI_MODEL, { messages: task.messages, max_tokens: task.maxTokens, reasoning_effort: 'low' });
+    const r = await env.AI.run(AI_MODEL, { messages: task.messages, max_tokens: task.maxTokens, reasoning_effort: task.effort || 'low' });
     text = String(r?.choices?.[0]?.message?.content || r?.response || '').trim();
   } catch (err) {
     console.error('AI', err && err.message || err);
@@ -175,8 +175,9 @@ function aiTask(b) {
     if (!topic) return null;
     return {
       messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
-        'Mavzu: ' + topic + '. Baholash turi: ' + type + '. Shu turga mos 5 ta band tuzing (test bo‘lsa A–D variantlar va to‘g‘ri javob bilan, rubrika bo‘lsa mezon va ballar bilan). JSON shakli: {"questions":["..."]}' }],
-      maxTokens: 2500,
+        'Mavzu: ' + topic + '. Baholash turi: ' + type + '. Shu turga mos 5 ta band tuzing (test bo‘lsa A–D variantlar va to‘g‘ri javob bilan, rubrika bo‘lsa mezon va ballar bilan). Har bir hisob-kitobni o‘zingiz qayta yechib, to‘g‘ri javob harfi mos kelishini tekshiring. JSON shakli: {"questions":["..."]}' }],
+      maxTokens: 6000,
+      effort: 'medium',
       parse: t => { const q = strings(jsonIn(t)?.questions, 8); return q.length ? { questions: q } : null; }
     };
   }
