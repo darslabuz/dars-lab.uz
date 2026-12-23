@@ -150,7 +150,7 @@ function plain(v) {
     .trim();
 }
 
-function strings(v, max) { return Array.isArray(v) ? v.map(x => cut(plain(x).replace(/^\s*\d{1,2}[.)]\s+/, ''), 800)).filter(Boolean).slice(0, max) : []; }
+function strings(v, max) { return Array.isArray(v) ? v.map(x => cut(plain(x).replace(/^\s*\d{1,2}[.)]\s+/, ''), 4000)).filter(Boolean).slice(0, max) : []; }
 function jsonIn(text) {
   try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { return null; }
 }
@@ -158,7 +158,7 @@ function jsonIn(text) {
 const ASSESS_RULES = {
   'Test savollari': 'Aynan 5 ta test savoli tuzing: har birida A–D variantlar va to‘g‘ri javob.',
   'Amaliy topshiriq': '5 ta amaliy topshiriq tuzing: o‘quvchi o‘zi bajaradi, hisoblaydi yoki biror narsa yasaydi. A, B, C, D variantli test tuzmang. Har birida vazifa va kutilayotgan natija bo‘lsin.',
-  'Baholash rubrikasi': '4–5 ta baholash mezonidan iborat rubrika tuzing: har bir bandda mezon nomi va 3, 2, 1 ball uchun tavsif. Test savoli tuzmang.',
+  'Baholash rubrikasi': '4–5 ta baholash mezonidan iborat rubrika tuzing: har bir bandda mezon nomi va 3, 2, 1 ball uchun tavsif. Test savoli tuzmang. Har bir mezon "questions" massivining alohida elementi bo‘lsin, sarlavha yozmang.',
   'Formativ baholash': '5 ta formativ baholash savoli yoki qisqa topshirig‘ini tuzing: ochiq savollar, tushunishni tekshiradi. A, B, C, D variantli test tuzmang.'
 };
 
