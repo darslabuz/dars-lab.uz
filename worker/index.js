@@ -145,7 +145,7 @@ async function aiImage(req, env, b, cors) {
   }
   await env.DB.prepare(`INSERT INTO ai_usage (ip) VALUES (?)`).bind(key).run();
   try {
-    const r = await env.AI.run(IMG_MODEL, { prompt: 'Friendly flat vector illustration for a school lesson slide, soft colors, clean light background, no text, no letters, no numbers. Subject: ' + prompt, steps: 4 });
+    const r = await env.AI.run(IMG_MODEL, { prompt: 'Minimalist flat vector art, soft colors, plain light background, pure picture without any writing, captions, logos or watermarks. Scene: ' + prompt, steps: 4 });
     if (r && r.image) return json({ image: r.image }, 200, cors);
   } catch (err) {
     console.error('AI image', err && err.message || err);
@@ -229,7 +229,7 @@ function aiTask(b) {
     if (!l.mavzu) return null;
     return {
       messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
-        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. "image" — faqat 3–4 ta eng mos slaydda: slayd mazmuniga mos rasm tavsifi INGLIZ tilida, aniq buyumlar va manzara (matn, harf, raqam va chizmasiz). "cover" — butun mavzuga mos muqova rasmi tavsifi ingliz tilida. O‘zbek adabiy tilida, maktab darsligidagi atamalar bilan (masalan, “o‘nli kasr”) to‘g‘ri gap tuzing; savol va topshiriqlar mantiqan aniq bo‘lsin. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"cover":"...","slides":[{"title":"...","bullets":["..."],"note":"...","image":"..."}]}' }],
+        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. "image" — faqat 3–4 ta eng mos slaydda: slayd mazmuniga mos rasm tavsifi INGLIZ tilida, aniq buyumlar va manzara (oddiy manzara yoki buyum; sxema, diagramma, tenglama, formula, yozuv, harf va raqam so‘ramang). "cover" — butun mavzuga mos muqova rasmi tavsifi ingliz tilida. O‘zbek adabiy tilida, maktab darsligidagi atamalar bilan (masalan, “o‘nli kasr”) to‘g‘ri gap tuzing; savol va topshiriqlar mantiqan aniq bo‘lsin. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"cover":"...","slides":[{"title":"...","bullets":["..."],"note":"...","image":"..."}]}' }],
       maxTokens: 8000,
       effort: 'medium',
       parse: t => {
