@@ -9,6 +9,8 @@ const MAX_EVENTS_PER_DEVICE_DAY = 300;
 const AI_MODEL = '@cf/openai/gpt-oss-120b';
 const AI_PER_IP_DAY = 40;
 const AI_TOTAL_DAY = 200;
+const IMG_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+const IMG_PER_IP_DAY = 30, IMG_TOTAL_DAY = 120;
 const EVENT_TYPES = new Set(['visit', 'lesson_created', 'plan_added', 'assessment_created', 'resource_saved', 'reflection_saved']);
 const PUBLIC_ORIGINS = ['https://darslabuz.github.io'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -105,12 +107,13 @@ async function ai(req, env, url) {
   if (!allowed) return json({ error: 'So‘rov manbasi ruxsat etilmagan.' }, 403);
   if (!env.AI) return json({ error: 'AI yordamchi ulanmagan.' }, 503, cors);
   const body = await readJson(req, 12000);
+  if (body && body.mode === 'image') return aiImage(req, env, body, cors);
   const task = body && aiTask(body);
   if (!task) return json({ error: 'Noto‘g‘ri so‘rov.' }, 400, cors);
 
   const ip = clientIp(req);
   const used = await env.DB.prepare(
-    `SELECT COUNT(*) AS total, SUM(ip = ?) AS mine FROM ai_usage WHERE created_at >= date('now')`
+    `SELECT COUNT(*) AS total, SUM(ip = ?) AS mine FROM ai_usage WHERE created_at >= date('now') AND ip NOT LIKE 'img:%'`
   ).bind(ip).first();
   if (Number(used.mine) >= AI_PER_IP_DAY || Number(used.total) >= AI_TOTAL_DAY) {
     return json({ error: 'Bugungi AI so‘rovlari limiti tugadi. Ertaga qayta urinib ko‘ring.' }, 429, cors);
@@ -127,6 +130,27 @@ async function ai(req, env, url) {
   const result = text && task.parse(text);
   if (!result) return json({ error: 'AI javob bera olmadi. Birozdan so‘ng qayta urinib ko‘ring.' }, 502, cors);
   return json(result, 200, cors);
+}
+
+// Slayd rasmlari matn so‘rovlaridan alohida limitlanadi (ai_usage jadvalida “img:” belgisi bilan).
+async function aiImage(req, env, b, cors) {
+  const prompt = cut(b.prompt, 300);
+  if (!prompt) return json({ error: 'Noto‘g‘ri so‘rov.' }, 400, cors);
+  const key = 'img:' + clientIp(req);
+  const used = await env.DB.prepare(
+    `SELECT COUNT(*) AS total, SUM(ip = ?) AS mine FROM ai_usage WHERE created_at >= date('now') AND ip LIKE 'img:%'`
+  ).bind(key).first();
+  if (Number(used.mine) >= IMG_PER_IP_DAY || Number(used.total) >= IMG_TOTAL_DAY) {
+    return json({ error: 'Bugungi rasm limiti tugadi. Ertaga qayta urinib ko‘ring.' }, 429, cors);
+  }
+  await env.DB.prepare(`INSERT INTO ai_usage (ip) VALUES (?)`).bind(key).run();
+  try {
+    const r = await env.AI.run(IMG_MODEL, { prompt: 'Friendly flat vector illustration for a school lesson slide, soft colors, clean light background, no text, no letters, no numbers. Subject: ' + prompt, steps: 4 });
+    if (r && r.image) return json({ image: r.image }, 200, cors);
+  } catch (err) {
+    console.error('AI image', err && err.message || err);
+  }
+  return json({ error: 'Rasm yaratilmadi. Birozdan so‘ng qayta urinib ko‘ring.' }, 502, cors);
 }
 
 function cut(v, n) { return String(v ?? '').trim().slice(0, n); }
@@ -205,15 +229,15 @@ function aiTask(b) {
     if (!l.mavzu) return null;
     return {
       messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
-        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. O‘zbek adabiy tilida, maktab darsligidagi atamalar bilan (masalan, “o‘nli kasr”) to‘g‘ri gap tuzing; savol va topshiriqlar mantiqan aniq bo‘lsin. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"slides":[{"title":"...","bullets":["..."],"note":"..."}]}' }],
+        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. "image" — faqat 3–4 ta eng mos slaydda: slayd mazmuniga mos rasm tavsifi INGLIZ tilida, aniq buyumlar va manzara (matn, harf, raqam va chizmasiz). "cover" — butun mavzuga mos muqova rasmi tavsifi ingliz tilida. O‘zbek adabiy tilida, maktab darsligidagi atamalar bilan (masalan, “o‘nli kasr”) to‘g‘ri gap tuzing; savol va topshiriqlar mantiqan aniq bo‘lsin. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"cover":"...","slides":[{"title":"...","bullets":["..."],"note":"...","image":"..."}]}' }],
       maxTokens: 8000,
       effort: 'medium',
       parse: t => {
         const j = jsonIn(t);
         const slides = (Array.isArray(j?.slides) ? j.slides : [])
-          .map(x => ({ title: cut(plain(x?.title), 150), bullets: strings(x?.bullets, 7).map(v => cut(v.replace(/\s*\n\s*/g, ' '), 300)), note: cut(plain(x?.note).replace(/\s*\n\s*/g, ' '), 600) }))
+          .map(x => ({ title: cut(plain(x?.title), 150), bullets: strings(x?.bullets, 7).map(v => cut(v.replace(/\s*\n\s*/g, ' '), 300)), note: cut(plain(x?.note).replace(/\s*\n\s*/g, ' '), 600), image: cut(String(x?.image || '').replace(/\s+/g, ' '), 300) }))
           .filter(x => x.title && x.bullets.length).slice(0, 12);
-        return slides.length ? { slides } : null;
+        return slides.length ? { slides, cover: cut(String(j.cover || '').replace(/\s+/g, ' '), 300) } : null;
       }
     };
   }
