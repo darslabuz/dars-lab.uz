@@ -197,6 +197,25 @@ function aiTask(b) {
       }
     };
   }
+  if (b.mode === 'slides') {
+    const l = {
+      fan: cut(b.subject, 80), sinf: cut(b.grade, 40), mavzu: cut(b.topic, 200), davomiylik: cut(b.duration, 20), maqsad: cut(b.goals, 800),
+      natijalar: cut(b.outcomes, 1200), bosqichlar: cut(b.stages, 1200), faoliyat: cut(b.activities, 3000), baholash: cut(b.assessment, 1000)
+    };
+    if (!l.mavzu) return null;
+    return {
+      messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
+        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"slides":[{"title":"...","bullets":["..."],"note":"..."}]}' }],
+      maxTokens: 6000,
+      parse: t => {
+        const j = jsonIn(t);
+        const slides = (Array.isArray(j?.slides) ? j.slides : [])
+          .map(x => ({ title: cut(plain(x?.title), 150), bullets: strings(x?.bullets, 7).map(v => cut(v.replace(/\s*\n\s*/g, ' '), 300)), note: cut(plain(x?.note).replace(/\s*\n\s*/g, ' '), 600) }))
+          .filter(x => x.title && x.bullets.length).slice(0, 12);
+        return slides.length ? { slides } : null;
+      }
+    };
+  }
   if (b.mode === 'assessment') {
     const topic = cut(b.topic, 200), type = cut(b.type, 60);
     if (!topic) return null;
