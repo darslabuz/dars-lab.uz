@@ -205,8 +205,9 @@ function aiTask(b) {
     if (!l.mavzu) return null;
     return {
       messages: [sys('Faqat bitta JSON obyekt qaytaring, boshqa matn yozmang.'), { role: 'user', content:
-        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"slides":[{"title":"...","bullets":["..."],"note":"..."}]}' }],
-      maxTokens: 6000,
+        'Quyidagi dars uchun o‘quvchilarga ko‘rsatiladigan taqdimot tuzing: ' + JSON.stringify(l) + '. 8–10 ta slayd: dars maqsadi, avvalgi bilimlarni eslash, yangi mavzu tushuntirishi (2–4 slayd, aniq ta’rif, formula va misollar bilan), amaliy topshiriq, tekshirish savollari, xulosa va uyga vazifa. Mavzu sarlavhasi slaydini yozmang. Har slaydda qisqa sarlavha va 2–5 ta qisqa band (har biri 120 belgidan oshmasin). "note" — o‘qituvchi uchun 1–2 gapli izoh. O‘zbek adabiy tilida, maktab darsligidagi atamalar bilan (masalan, “o‘nli kasr”) to‘g‘ri gap tuzing; savol va topshiriqlar mantiqan aniq bo‘lsin. Har bir fakt va hisob-kitobni tekshiring. JSON shakli: {"slides":[{"title":"...","bullets":["..."],"note":"..."}]}' }],
+      maxTokens: 8000,
+      effort: 'medium',
       parse: t => {
         const j = jsonIn(t);
         const slides = (Array.isArray(j?.slides) ? j.slides : [])
