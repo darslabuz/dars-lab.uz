@@ -1,7 +1,7 @@
 // DARS LAB — Cloudflare Worker: anonim statistika va markaziy admin API.
 // Statik sahifalar (index.html, admin/) Workers Assets orqali beriladi; bu kod faqat /api/* ga javob beradi.
 
-import { teacher, TEACHER_SCHEMA } from './teacher.js';
+import { teacher, invites, TEACHER_SCHEMA } from './teacher.js';
 
 const SESSION_COOKIE = '__Host-dl_admin';
 const SESSION_SECONDS = 8 * 60 * 60;
@@ -61,6 +61,10 @@ async function route(req, env, url) {
   if (p === '/api/auth/logout' && m === 'POST') return logout(req, env);
   if (p === '/api/auth/password' && m === 'POST') return changePassword(req, env);
   if (p === '/api/admin/summary' && m === 'GET') return summary(req, env);
+  if (p === '/api/admin/invites' && (m === 'GET' || m === 'POST')) {
+    if (!(await getSession(req, env))) return json({ error: 'Avval tizimga kiring.' }, 401);
+    return invites(req, env, { json, readJson, iso });
+  }
   return json({ error: 'Topilmadi.' }, 404);
 }
 

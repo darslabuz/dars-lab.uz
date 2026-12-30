@@ -124,7 +124,7 @@ function renderAccount(){
   if(!meta.token){
     box.innerHTML='<div class="split"><form class="panel" data-form="login"><h3>Kirish</h3><div class="field"><label>Login</label><input name="login" autocomplete="username" required></div><div class="field"><label>Parol</label><input name="password" type="password" autocomplete="current-password" required></div><button class="btn">Kirish</button>'
       +'<details style="margin-top:14px"><summary>Parolni unutdim</summary><div class="field"><label>Tiklash kodi</label><input name="recovery" autocomplete="off"></div><div class="field"><label>Yangi parol</label><input name="next" type="password" autocomplete="new-password"></div><button class="btn secondary" type="button" data-cloud="recover">Parolni tiklash</button></details></form>'
-      +'<form class="panel" data-form="register"><h3>Yangi akkaunt</h3><div class="field"><label>Ismingiz</label><input name="name" autocomplete="name" required></div><div class="field"><label>Login (lotin harfi va raqam)</label><input name="login" autocomplete="username" required></div><div class="field"><label>Parol</label><input name="password" type="password" autocomplete="new-password" required></div>'
+      +'<form class="panel" data-form="register"><h3>Yangi akkaunt</h3><p class="hint">Faqat taklif bilan. Maktab kodini direktordan, direktor esa administrator kodini oladi. Maktab kodi bilan kirsangiz, direktor haftalik rejangizni ko‘ra oladi.</p><div class="field"><label>Taklif kodi</label><input name="invite" autocomplete="off" required></div><div class="field"><label>Ismingiz</label><input name="name" autocomplete="name" required></div><div class="field"><label>Login (lotin harfi va raqam)</label><input name="login" autocomplete="username" required></div><div class="field"><label>Parol</label><input name="password" type="password" autocomplete="new-password" required></div>'
       +'<label class="pl-check"><input type="checkbox" name="upload" checked> Bu qurilmadagi darslar va rejalarni akkauntga yuklash</label>'
       +'<label class="pl-check"><input type="checkbox" name="agree" required> Ismim va dars materiallarim serverda saqlanishiga roziman. O‘quvchilarning shaxsiy ma’lumotlarini kiritmayman.</label><button class="btn">Akkaunt ochish</button></form></div>';
     return;
@@ -236,7 +236,7 @@ document.addEventListener('submit',async e=>{
   const kind=form.dataset.form,f=form.elements,button=form.querySelector('.btn');button.disabled=true;
   try{
     if(kind==='login'){await signedIn(await api('login','POST',{login:f.login.value,password:f.password.value}),false)}
-    else if(kind==='register'){await signedIn(await api('register','POST',{name:f.name.value,login:f.login.value,password:f.password.value}),f.upload.checked)}
+    else if(kind==='register'){await signedIn(await api('register','POST',{name:f.name.value,login:f.login.value,password:f.password.value,invite:f.invite.value}),f.upload.checked)}
     else if(kind==='password'){await api('password','POST',{current:f.current.value,next:f.next.value});form.reset();toast('Parol o‘zgartirildi.')}
     else if(kind==='delete'){
       if(!confirm('Akkaunt va serverdagi barcha ma’lumotlar butunlay o‘chirilsinmi?'))return;

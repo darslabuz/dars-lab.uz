@@ -83,6 +83,7 @@
   </section>
   <section id="settings" class="page hidden">
    <div class="page-head"><div><h2>Tizim sozlamalari</h2><p>Administrator hisobi va ma’lumotlar siyosati</p></div></div>
+   <div class="card table-card" style="margin-bottom:16px"><div class="table-head"><div><h3>O‘qituvchi taklif kodlari</h3><div class="sub">Har bir kod bitta akkaunt uchun. Maktabga qo‘shiladigan o‘qituvchilar direktor beradigan maktab kodidan foydalanadi.</div></div><button class="btn" type="button" id="inviteNew">Yangi kod yaratish</button></div><div class="table-wrap"><table><thead><tr><th>Kod</th><th>Holati</th><th></th></tr></thead><tbody id="inviteRows"></tbody></table></div></div>
    <div class="grid-two">
     <div class="card"><h3>Parolni almashtirish</h3><p class="sub">Kirgan administrator: <b id="adminLogin">—</b> · oxirgi kirish: <span id="adminLast">—</span></p>
      <form id="pwForm" class="pw-form" novalidate>
@@ -212,6 +213,15 @@ $('pwForm').addEventListener('submit',async e=>{
   try{await api('/api/auth/password',{current:$('pwCurrent').value,next});$('pwForm').reset();$('pwUser').value=me.login||'';msg.textContent='Parol almashtirildi. Boshqa qurilmalardagi sessiyalar yopildi.';msg.classList.add('good')}
   catch(err){msg.textContent=err.message;msg.classList.add('bad')}
 });
+async function invites(body){
+  try{
+    const d=await api('/api/admin/invites',body);
+    rows($('inviteRows'),d.items,x=>'<tr><td><b style="font-family:monospace;letter-spacing:2px">'+esc(x.code)+'</b></td><td>'+(x.usedAt?'Ishlatilgan: '+esc(x.usedBy):'Bo‘sh')+'</td><td>'+(x.usedAt?'':'<button class="btn secondary" type="button" data-remove="'+esc(x.code)+'">O‘chirish</button>')+'</td></tr>','Hozircha kod yo‘q.');
+  }catch(e){$('inviteRows').innerHTML='<tr><td colspan="3" class="empty">'+esc(e.message)+'</td></tr>'}
+}
+$('inviteNew').addEventListener('click',()=>invites({create:true}));
+$('inviteRows').addEventListener('click',e=>{const c=e.target.dataset.remove;if(c&&confirm('Kod o‘chirilsinmi?'))invites({remove:c})});
+document.querySelector('[data-page="settings"]').addEventListener('click',()=>invites());
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('top-title').textContent=titles[id];$('crumb').textContent=id==='overview'?'Umumiy ko‘rinish':titles[id];$('sidebar').classList.remove('open');window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('menu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));

@@ -8,7 +8,8 @@ export const TEACHER_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS teacher_sessions (token_hash TEXT PRIMARY KEY, teacher_id INTEGER NOT NULL, expires_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS teacher_docs (teacher_id INTEGER PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS shares (id INTEGER PRIMARY KEY, school_id INTEGER NOT NULL, teacher_id INTEGER NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
-  `CREATE INDEX IF NOT EXISTS idx_shares_school ON shares (school_id, id)`
+  `CREATE INDEX IF NOT EXISTS idx_shares_school ON shares (school_id, id)`,
+  `CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (datetime('now')), used_at TEXT, used_by TEXT)`
 ];
 
 const SESSION_DAYS = 30;
@@ -69,10 +70,27 @@ async function handle(req, env, url, h) {
     if (bad) return fail(400, bad);
     const count = await q(`SELECT COUNT(*) AS total, SUM(ip = ?) AS mine FROM login_attempts WHERE ip LIKE 'reg:%' AND created_at > datetime('now', '-1 day')`, 'reg:' + ip).first();
     if (Number(count.mine) >= REG_PER_IP_DAY || Number(count.total) >= REG_TOTAL_DAY) return fail(429, 'Bugun yangi akkaunt ochish limiti tugadi. Ertaga urinib ko‘ring.');
+    // Ro‘yxatdan o‘tish faqat taklif bilan: maktab kodi (ko‘p martalik) yoki administrator kodi (bir martalik).
+    // Kod login bandligidan oldin tekshiriladi, aks holda begona odam loginlarni bilib olishi mumkin.
+    const invite = String(body.invite || '').replace(/[\s-]/g, '').toUpperCase();
+    if (!invite) return fail(400, 'Taklif kodini kiriting.');
+    if (await isLocked('invite')) return fail(429, LOCKED);
+    const school = await q(`SELECT id FROM schools WHERE code = ?`, invite).first();
+    const single = !school && await q(`SELECT code FROM invites WHERE code = ? AND used_at IS NULL`, invite).first();
+    if (!school && !single) { await miss('t:' + ip, 't:' + ip + ':invite'); return fail(403, 'Taklif kodi noto‘g‘ri yoki ishlatilgan.'); }
     if (await q(`SELECT id FROM teachers WHERE login = ?`, login).first()) return fail(409, 'Bu login band.');
     const recovery = code(12);
-    const added = await q(`INSERT OR IGNORE INTO teachers (login, name, pass_hash, recovery_hash) VALUES (?, ?, ?, ?)`, login, name, await h.hashPassword(password), await h.sha256Hex(recovery)).run();
-    if (!added.meta.changes) return fail(409, 'Bu login band.');
+    const passHash = await h.hashPassword(password), recoveryHash = await h.sha256Hex(recovery);
+    if (single) {
+      const used = await q(`UPDATE invites SET used_at = datetime('now'), used_by = ? WHERE code = ? AND used_at IS NULL`, login, invite).run();
+      if (!used.meta.changes) return fail(403, 'Taklif kodi noto‘g‘ri yoki ishlatilgan.');
+    }
+    const added = await q(`INSERT OR IGNORE INTO teachers (login, name, pass_hash, recovery_hash, school_id, role) VALUES (?, ?, ?, ?, ?, ?)`,
+      login, name, passHash, recoveryHash, school ? school.id : null, school ? 'teacher' : null).run();
+    if (!added.meta.changes) {
+      if (single) await q(`UPDATE invites SET used_at = NULL, used_by = NULL WHERE code = ?`, invite).run();
+      return fail(409, 'Bu login band.');
+    }
     await miss('reg:' + ip);
     return newSession(await q(`SELECT id, login, name FROM teachers WHERE login = ?`, login).first(), { recovery });
   }
@@ -246,6 +264,17 @@ async function leaveSchool(env, q, me) {
   const next = await q(`SELECT id FROM teachers WHERE school_id = ? ORDER BY role = 'director' DESC, id LIMIT 1`, me.school_id).first();
   if (next) await q(`UPDATE teachers SET role = 'director' WHERE id = ?`, next.id).run();
   else await env.DB.batch([q(`DELETE FROM shares WHERE school_id = ?`, me.school_id), q(`DELETE FROM schools WHERE id = ?`, me.school_id)]);
+}
+
+// Administrator panelidan bir martalik taklif kodlari (sessiya index.js da tekshiriladi).
+export async function invites(req, env, h) {
+  if (req.method === 'POST') {
+    const b = (await h.readJson(req, 1000)) || {};
+    if (b.remove) await env.DB.prepare(`DELETE FROM invites WHERE code = ? AND used_at IS NULL`).bind(String(b.remove)).run();
+    else await env.DB.prepare(`INSERT INTO invites (code) VALUES (?)`).bind(code(10)).run();
+  }
+  const rows = (await env.DB.prepare(`SELECT code, created_at, used_at, used_by FROM invites ORDER BY used_at IS NOT NULL, created_at DESC LIMIT 100`).all()).results;
+  return h.json({ items: rows.map(r => ({ code: r.code, at: h.iso(r.created_at), usedAt: h.iso(r.used_at), usedBy: r.used_by })) }, 200, { 'Cache-Control': 'no-store' });
 }
 
 // Chalkashmaydigan belgilar (0/O, 1/I yo‘q).
