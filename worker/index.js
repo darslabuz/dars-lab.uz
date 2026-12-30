@@ -1,6 +1,8 @@
 // DARS LAB — Cloudflare Worker: anonim statistika va markaziy admin API.
 // Statik sahifalar (index.html, admin/) Workers Assets orqali beriladi; bu kod faqat /api/* ga javob beradi.
 
+import { teacher, TEACHER_SCHEMA } from './teacher.js';
+
 const SESSION_COOKIE = '__Host-dl_admin';
 const SESSION_SECONDS = 8 * 60 * 60;
 const PBKDF2_ITER = 100000;
@@ -26,7 +28,8 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, device TEXT NOT NULL, type TEXT NOT NULL, subject TEXT, grade TEXT, edu TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE INDEX IF NOT EXISTS idx_events_device ON events (device, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_events_type ON events (type, created_at)`,
-  `CREATE INDEX IF NOT EXISTS idx_events_created ON events (created_at)`
+  `CREATE INDEX IF NOT EXISTS idx_events_created ON events (created_at)`,
+  ...TEACHER_SCHEMA
 ];
 
 export default {
@@ -47,6 +50,10 @@ async function route(req, env, url) {
   if (p === '/api/events') return events(req, env, url);
   if (p === '/api/ai') return ai(req, env, url);
   if (p === '/api/health' && m === 'GET') return json({ status: 'ok' });
+  if (p.startsWith('/api/t/')) return teacher(req, env, url, {
+    json, readJson, clientIp, clean, iso, passwordProblem, hashPassword, verifyPassword, sameSecret, sha256Hex,
+    token: () => b64url(crypto.getRandomValues(new Uint8Array(32)))
+  }, PUBLIC_ORIGINS);
   if (m !== 'GET' && req.headers.get('Origin') !== url.origin) return json({ error: 'So‘rov manbasi ruxsat etilmagan.' }, 403);
   if (p === '/api/auth/status' && m === 'GET') return authStatus(req, env);
   if (p === '/api/auth/setup' && m === 'POST') return setup(req, env);

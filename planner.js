@@ -272,16 +272,17 @@ function openDay(day){
     +(Object.keys(db.skips).some(k=>k.startsWith(day+'|'))?'<div class="pl-inline"><button data-act="restore" data-date="'+day+'">Olib tashlangan darslarni tiklash</button></div>':'')+'</div>');
 }
 
-function printWeek(){
-  const start=monday(anchor),w=window.open('','_blank');if(!w)return toast('Chop etish oynasi ochilmadi. Brauzer popup ruxsatini tekshiring.');
-  const rows=DAYS.map((name,i)=>{
-    const d=addDays(start,i),day=iso(d),list=shown(d);
+const weekRows=(start,visible)=>DAYS.map((name,i)=>{
+    const d=addDays(start,i),day=iso(d),list=visible(d);
     const body=db.holidays[day]?'<p>'+esc(db.holidays[day])+'</p>':list.map(o=>{
       const c=cls(o.classId),cell=db.cells[o.key];
       return '<div class="l" style="border-color:'+color(c)+'"><b>'+esc(o.time+' · '+c.name)+'</b>'+(cell?' — '+esc(cell.title||'Sarlavhasiz')+Object.entries(cell.text||{}).map(([k,v])=>'<p><i>'+esc(k)+':</i> '+esc(v)+'</p>').join('')+((cell.standards||[]).length?'<p><i>Standartlar:</i> '+esc(cell.standards.join(', '))+'</p>':''):'')+'</div>';
     }).join('')||'<p>Dars yo‘q</p>';
     return '<h2>'+name+', '+human(d)+'</h2>'+body;
   }).join('');
+function printWeek(){
+  const start=monday(anchor),w=window.open('','_blank');if(!w)return toast('Chop etish oynasi ochilmadi. Brauzer popup ruxsatini tekshiring.');
+  const rows=weekRows(start,shown);
   w.document.write('<!doctype html><meta charset="utf-8"><title>Haftalik dars rejasi</title><style>body{font:13px Arial;margin:24px;color:#222}h1{font-size:19px}h2{font-size:14px;border-bottom:1px solid #999;margin:16px 0 8px}.l{border-left:4px solid;padding:2px 10px;margin:8px 0;break-inside:avoid}p{margin:3px 0;white-space:pre-wrap}</style><h1>Haftalik dars rejasi: '+human(start)+' – '+human(addDays(start,5))+'</h1>'+rows+'<script>window.print()<\/script>');
   w.document.close();
 }
@@ -438,6 +439,22 @@ document.addEventListener('drop',e=>{
 const baseToast=window.toast;
 window.toast=function(msg){const t=$('toast'),d=$('plDialog');(d.open?d:document.body).appendChild(t);baseToast(msg)};
 $('plDialog').addEventListener('close',()=>document.body.appendChild($('toast')));
+// Boshqa o‘qituvchi rejasini ko‘rsatish: db vaqtincha almashtiriladi (sinxron, shuning uchun xavfsiz).
+window.plannerRows=(data,offset)=>{
+  const keep=db;db=data||{};
+  try{shape();const start=addDays(monday(new Date()),offset*7);return{label:human(start)+' – '+human(addDays(start,5)),html:weekRows(start,d=>dayOccurrences(d))}}
+  finally{db=keep}
+};
+// Ulashilgan bo‘limni sinfning bugundan keyingi bo‘sh darslariga joylaydi.
+window.plannerImportUnit=(classId,unit)=>{
+  const id=uid();db.units.push({id,classId,name:unit.name});let n=0,d=new Date();
+  for(let i=0;i<400&&n<unit.lessons.length;i++,d=addDays(d,1))
+    for(const o of dayOccurrences(d)){
+      if(o.classId!==classId||db.cells[o.key]||n>=unit.lessons.length)continue;
+      const x=unit.lessons[n++];db.cells[o.key]={title:x.title,text:x.text,links:x.links,files:[],standards:[],status:'',unitId:id,lessonId:''};
+    }
+  persist();return n;
+};
 window.clearPlannerFiles=()=>files('readwrite',s=>s.clear()).catch(()=>{});
 const base=window.renderAll;
 window.renderAll=function(){shape();base();renderPlanner()};
